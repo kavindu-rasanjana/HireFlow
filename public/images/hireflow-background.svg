@@ -1,0 +1,286 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080" preserveAspectRatio="xMidYMid slice" role="img" aria-label="HireFlow futuristic AI atmospheric background">
+  <defs>
+    <!-- Deep midnight navy base -->
+    <linearGradient id="bgBase" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#040714" />
+      <stop offset="48%" stop-color="#050817" />
+      <stop offset="100%" stop-color="#080D24" />
+    </linearGradient>
+
+    <!-- Atmospheric violet & electric blue glows -->
+    <radialGradient id="glowVioletTopLeft" cx="18%" cy="18%" r="48%">
+      <stop offset="0%" stop-color="#8B5CF6" stop-opacity="0.28" />
+      <stop offset="45%" stop-color="#6D28D9" stop-opacity="0.12" />
+      <stop offset="100%" stop-color="#050817" stop-opacity="0" />
+    </radialGradient>
+
+    <radialGradient id="glowBlueRight" cx="84%" cy="28%" r="46%">
+      <stop offset="0%" stop-color="#3B82F6" stop-opacity="0.26" />
+      <stop offset="45%" stop-color="#0EA5E9" stop-opacity="0.11" />
+      <stop offset="100%" stop-color="#050817" stop-opacity="0" />
+    </radialGradient>
+
+    <radialGradient id="glowCenterHorizon" cx="56%" cy="84%" r="52%">
+      <stop offset="0%" stop-color="#6366F1" stop-opacity="0.24" />
+      <stop offset="45%" stop-color="#3B82F6" stop-opacity="0.1" />
+      <stop offset="100%" stop-color="#050817" stop-opacity="0" />
+    </radialGradient>
+
+    <!-- Flowing light ribbon gradients -->
+    <linearGradient id="ribbonPrimary" x1="0%" y1="50%" x2="100%" y2="20%">
+      <stop offset="0%" stop-color="#3B82F6" stop-opacity="0" />
+      <stop offset="28%" stop-color="#38BDF8" stop-opacity="0.22" />
+      <stop offset="62%" stop-color="#8B5CF6" stop-opacity="0.34" />
+      <stop offset="100%" stop-color="#A855F7" stop-opacity="0" />
+    </linearGradient>
+
+    <linearGradient id="ribbonSecondary" x1="0%" y1="80%" x2="100%" y2="10%">
+      <stop offset="0%" stop-color="#8B5CF6" stop-opacity="0" />
+      <stop offset="35%" stop-color="#6366F1" stop-opacity="0.24" />
+      <stop offset="72%" stop-color="#38BDF8" stop-opacity="0.26" />
+      <stop offset="100%" stop-color="#3B82F6" stop-opacity="0" />
+    </linearGradient>
+
+    <linearGradient id="waveFillA" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3B82F6" stop-opacity="0.09" />
+      <stop offset="50%" stop-color="#8B5CF6" stop-opacity="0.12" />
+      <stop offset="100%" stop-color="#050817" stop-opacity="0" />
+    </linearGradient>
+
+    <linearGradient id="waveFillB" x1="100%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.08" />
+      <stop offset="55%" stop-color="#7C3AED" stop-opacity="0.1" />
+      <stop offset="100%" stop-color="#050817" stop-opacity="0" />
+    </linearGradient>
+
+    <!-- Neural network line gradient -->
+    <linearGradient id="neuralEdge" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#60A5FA" stop-opacity="0.48" />
+      <stop offset="50%" stop-color="#A78BFA" stop-opacity="0.4" />
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0.2" />
+    </linearGradient>
+
+    <!-- Distant skyline gradients -->
+    <linearGradient id="skylineFar" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1E2952" stop-opacity="0.42" />
+      <stop offset="100%" stop-color="#050817" stop-opacity="0.92" />
+    </linearGradient>
+
+    <linearGradient id="skylineNear" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#121A36" stop-opacity="0.72" />
+      <stop offset="100%" stop-color="#050817" stop-opacity="0.98" />
+    </linearGradient>
+
+    <linearGradient id="horizonMist" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#050817" stop-opacity="0" />
+      <stop offset="65%" stop-color="#050817" stop-opacity="0.58" />
+      <stop offset="100%" stop-color="#050817" stop-opacity="0.96" />
+    </linearGradient>
+
+    <!-- Subtle grid pattern -->
+    <pattern id="techGrid" width="80" height="80" patternUnits="userSpaceOnUse">
+      <path d="M 80 0 L 0 0 0 80" fill="none" stroke="#6366F1" stroke-opacity="0.045" stroke-width="1" />
+    </pattern>
+
+    <filter id="nodeGlow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="5" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+
+    <filter id="ribbonBlur" x="-10%" y="-10%" width="120%" height="120%">
+      <feGaussianBlur stdDeviation="14" />
+    </filter>
+  </defs>
+
+  <!-- Base midnight navy canvas & atmospheric lighting -->
+  <rect width="1920" height="1080" fill="url(#bgBase)" />
+  <rect width="1920" height="1080" fill="url(#techGrid)" />
+  <rect width="1920" height="1080" fill="url(#glowVioletTopLeft)" />
+  <rect width="1920" height="1080" fill="url(#glowBlueRight)" />
+  <rect width="1920" height="1080" fill="url(#glowCenterHorizon)" />
+
+  <!-- Subtle stars & ambient particles -->
+  <g fill="#E2E8F0">
+    <circle cx="140" cy="84" r="1.2" opacity="0.45" />
+    <circle cx="290" cy="162" r="0.9" opacity="0.32" />
+    <circle cx="430" cy="70" r="1.4" opacity="0.5" />
+    <circle cx="585" cy="148" r="1.0" opacity="0.35" />
+    <circle cx="740" cy="56" r="1.1" opacity="0.4" />
+    <circle cx="910" cy="122" r="1.5" opacity="0.48" />
+    <circle cx="1075" cy="68" r="0.9" opacity="0.35" />
+    <circle cx="1220" cy="140" r="1.3" opacity="0.52" />
+    <circle cx="1390" cy="86" r="1.0" opacity="0.42" />
+    <circle cx="1540" cy="54" r="1.4" opacity="0.55" />
+    <circle cx="1695" cy="128" r="1.1" opacity="0.4" />
+    <circle cx="1820" cy="92" r="1.3" opacity="0.48" />
+    <circle cx="215" cy="410" r="1.1" opacity="0.3" />
+    <circle cx="620" cy="340" r="0.9" opacity="0.28" />
+    <circle cx="1140" cy="290" r="1.1" opacity="0.32" />
+    <circle cx="1480" cy="395" r="1.2" opacity="0.35" />
+    <circle cx="1790" cy="440" r="1.0" opacity="0.34" />
+    <circle cx="350" cy="690" r="1.1" opacity="0.28" />
+    <circle cx="1635" cy="645" r="1.2" opacity="0.32" />
+  </g>
+  <g fill="#60A5FA" opacity="0.35">
+    <circle cx="510" cy="240" r="1.8" />
+    <circle cx="1320" cy="210" r="1.6" />
+    <circle cx="1715" cy="310" r="1.8" />
+    <circle cx="260" cy="570" r="1.5" />
+  </g>
+  <g fill="#C084FC" opacity="0.32">
+    <circle cx="845" cy="235" r="1.7" />
+    <circle cx="1560" cy="510" r="1.8" />
+    <circle cx="460" cy="520" r="1.5" />
+  </g>
+
+  <!-- Abstract flowing energy waves -->
+  <path
+    d="M -60 720 C 310 560, 620 790, 990 620 C 1340 460, 1620 590, 1980 410 L 1980 1080 L -60 1080 Z"
+    fill="url(#waveFillA)"
+  />
+  <path
+    d="M -60 540 C 380 410, 740 610, 1140 450 C 1490 310, 1730 420, 1980 260 L 1980 1080 L -60 1080 Z"
+    fill="url(#waveFillB)"
+  />
+
+  <!-- Soft blurred ribbon backlights -->
+  <path
+    d="M -80 650 C 340 470, 720 690, 1120 480 C 1460 300, 1700 370, 2000 180"
+    fill="none"
+    stroke="url(#ribbonPrimary)"
+    stroke-width="26"
+    filter="url(#ribbonBlur)"
+  />
+  <path
+    d="M -60 820 C 380 670, 760 810, 1190 630 C 1510 495, 1740 535, 2000 385"
+    fill="none"
+    stroke="url(#ribbonSecondary)"
+    stroke-width="22"
+    filter="url(#ribbonBlur)"
+  />
+
+  <!-- Crisp flowing light ribbons -->
+  <path
+    d="M -80 650 C 340 470, 720 690, 1120 480 C 1460 300, 1700 370, 2000 180"
+    fill="none"
+    stroke="url(#ribbonPrimary)"
+    stroke-width="1.6"
+  />
+  <path
+    d="M -60 668 C 350 492, 725 708, 1130 502 C 1468 326, 1705 394, 2000 206"
+    fill="none"
+    stroke="#60A5FA"
+    stroke-opacity="0.14"
+    stroke-width="1"
+  />
+  <path
+    d="M -60 820 C 380 670, 760 810, 1190 630 C 1510 495, 1740 535, 2000 385"
+    fill="none"
+    stroke="url(#ribbonSecondary)"
+    stroke-width="1.5"
+  />
+  <path
+    d="M -40 350 C 320 260, 680 390, 1080 250 C 1420 132, 1680 205, 1980 85"
+    fill="none"
+    stroke="url(#ribbonPrimary)"
+    stroke-opacity="0.55"
+    stroke-width="1.2"
+  />
+
+  <!-- Futuristic AI Neural Network: Left-Upper & Edge Constellation -->
+  <g stroke="url(#neuralEdge)" stroke-width="1.15" opacity="0.65">
+    <line x1="120" y1="190" x2="255" y2="135" />
+    <line x1="255" y1="135" x2="395" y2="215" />
+    <line x1="120" y1="190" x2="215" y2="310" />
+    <line x1="215" y1="310" x2="395" y2="215" />
+    <line x1="255" y1="135" x2="215" y2="310" />
+    <line x1="395" y1="215" x2="535" y2="155" />
+    <line x1="395" y1="215" x2="485" y2="345" />
+    <line x1="215" y1="310" x2="345" y2="430" />
+    <line x1="345" y1="430" x2="485" y2="345" />
+    <line x1="120" y1="190" x2="72" y2="335" />
+    <line x1="72" y1="335" x2="215" y2="310" />
+  </g>
+  <g filter="url(#nodeGlow)">
+    <circle cx="120" cy="190" r="3.5" fill="#A78BFA" />
+    <circle cx="255" cy="135" r="4" fill="#60A5FA" />
+    <circle cx="395" cy="215" r="4.8" fill="#C4B5FD" />
+    <circle cx="215" cy="310" r="3.6" fill="#38BDF8" />
+    <circle cx="535" cy="155" r="3.2" fill="#818CF8" />
+    <circle cx="485" cy="345" r="3.5" fill="#60A5FA" />
+    <circle cx="345" cy="430" r="3" fill="#A78BFA" />
+    <circle cx="72" cy="335" r="2.8" fill="#38BDF8" />
+  </g>
+  <g fill="none" stroke="#8B5CF6" stroke-opacity="0.28" stroke-width="1">
+    <circle cx="395" cy="215" r="13" />
+    <circle cx="255" cy="135" r="10" />
+  </g>
+
+  <!-- Futuristic AI Neural Network: Right Constellation -->
+  <g stroke="url(#neuralEdge)" stroke-width="1.15" opacity="0.72">
+    <line x1="1365" y1="150" x2="1510" y2="95" />
+    <line x1="1510" y1="95" x2="1675" y2="175" />
+    <line x1="1365" y1="150" x2="1475" y2="275" />
+    <line x1="1475" y1="275" x2="1675" y2="175" />
+    <line x1="1510" y1="95" x2="1475" y2="275" />
+    <line x1="1675" y1="175" x2="1815" y2="125" />
+    <line x1="1675" y1="175" x2="1765" y2="305" />
+    <line x1="1475" y1="275" x2="1620" y2="385" />
+    <line x1="1620" y1="385" x2="1765" y2="305" />
+    <line x1="1620" y1="385" x2="1835" y2="455" />
+    <line x1="1765" y1="305" x2="1865" y2="245" />
+    <line x1="1365" y1="150" x2="1245" y2="225" />
+    <line x1="1245" y1="225" x2="1475" y2="275" />
+  </g>
+  <g filter="url(#nodeGlow)">
+    <circle cx="1245" cy="225" r="3" fill="#818CF8" />
+    <circle cx="1365" cy="150" r="3.8" fill="#38BDF8" />
+    <circle cx="1510" cy="95" r="4.2" fill="#A78BFA" />
+    <circle cx="1675" cy="175" r="5" fill="#60A5FA" />
+    <circle cx="1475" cy="275" r="4" fill="#C4B5FD" />
+    <circle cx="1815" cy="125" r="3.4" fill="#38BDF8" />
+    <circle cx="1765" cy="305" r="4.2" fill="#A78BFA" />
+    <circle cx="1620" cy="385" r="3.6" fill="#38BDF8" />
+    <circle cx="1835" cy="455" r="3.2" fill="#60A5FA" />
+    <circle cx="1865" cy="245" r="3" fill="#818CF8" />
+  </g>
+  <g fill="none" stroke="#38BDF8" stroke-opacity="0.3" stroke-width="1">
+    <circle cx="1675" cy="175" r="14" />
+    <circle cx="1475" cy="275" r="11" />
+    <circle cx="1765" cy="305" r="11" />
+  </g>
+
+  <!-- Distant futuristic city skyline blended into the horizon -->
+  <path
+    d="M 0 1080 L 0 925 L 58 925 L 58 885 L 106 885 L 106 942 L 154 942 L 154 855 L 204 855 L 204 912 L 248 912 L 248 825 L 284 825 L 284 795 L 290 795 L 290 825 L 314 825 L 314 900 L 368 900 L 368 848 L 422 848 L 422 918 L 478 918 L 478 864 L 538 864 L 538 928 L 600 928 L 600 840 L 656 840 L 656 896 L 718 896 L 718 815 L 774 815 L 774 880 L 835 880 L 835 782 L 874 782 L 874 748 L 880 748 L 880 782 L 908 782 L 908 874 L 972 874 L 972 824 L 1036 824 L 1036 892 L 1094 892 L 1094 805 L 1158 805 L 1158 868 L 1222 868 L 1222 790 L 1268 790 L 1268 758 L 1274 758 L 1274 790 L 1304 790 L 1304 878 L 1372 878 L 1372 832 L 1435 832 L 1435 904 L 1502 904 L 1502 812 L 1564 812 L 1564 886 L 1630 886 L 1630 798 L 1692 798 L 1692 864 L 1758 864 L 1758 830 L 1824 830 L 1824 905 L 1882 905 L 1882 868 L 1920 868 L 1920 1080 Z"
+    fill="url(#skylineFar)"
+  />
+
+  <path
+    d="M 0 1080 L 0 960 L 88 960 L 88 918 L 142 918 L 142 970 L 208 970 L 208 898 L 266 898 L 266 946 L 340 946 L 340 885 L 402 885 L 402 952 L 472 952 L 472 910 L 552 910 L 552 965 L 628 965 L 628 892 L 698 892 L 698 942 L 774 942 L 774 868 L 842 868 L 842 930 L 924 930 L 924 855 L 995 855 L 995 925 L 1072 925 L 1072 872 L 1146 872 L 1146 938 L 1228 938 L 1228 860 L 1302 860 L 1302 922 L 1384 922 L 1384 878 L 1462 878 L 1462 945 L 1545 945 L 1545 868 L 1624 868 L 1624 932 L 1708 932 L 1708 886 L 1790 886 L 1790 948 L 1866 948 L 1866 912 L 1920 912 L 1920 1080 Z"
+    fill="url(#skylineNear)"
+  />
+
+  <!-- Subtle futuristic cyan/violet skyline edge & window accents -->
+  <g opacity="0.24">
+    <line x1="877" y1="748" x2="877" y2="868" stroke="#38BDF8" stroke-width="1" />
+    <line x1="1271" y1="758" x2="1271" y2="860" stroke="#A78BFA" stroke-width="1" />
+    <line x1="287" y1="795" x2="287" y2="898" stroke="#60A5FA" stroke-width="1" />
+    <rect x="642" y="908" width="8" height="3" fill="#60A5FA" />
+    <rect x="656" y="908" width="8" height="3" fill="#60A5FA" />
+    <rect x="788" y="886" width="9" height="3" fill="#A78BFA" />
+    <rect x="804" y="886" width="9" height="3" fill="#A78BFA" />
+    <rect x="942" y="874" width="9" height="3" fill="#38BDF8" />
+    <rect x="958" y="874" width="9" height="3" fill="#38BDF8" />
+    <rect x="1244" y="878" width="9" height="3" fill="#A78BFA" />
+    <rect x="1260" y="878" width="9" height="3" fill="#A78BFA" />
+    <rect x="1564" y="888" width="9" height="3" fill="#38BDF8" />
+    <rect x="1580" y="888" width="9" height="3" fill="#38BDF8" />
+  </g>
+
+  <!-- Horizon mist blend -->
+  <rect x="0" y="820" width="1920" height="260" fill="url(#horizonMist)" />
+</svg>

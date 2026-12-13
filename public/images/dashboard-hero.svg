@@ -1,0 +1,179 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 420" width="1440" height="420" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Career journey sunset city skyline illustration">
+  <defs>
+    <!-- Sky gradient: deep navy to twilight violet and subtle sunset horizon -->
+    <linearGradient id="skyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#070B18" />
+      <stop offset="42%" stop-color="#111936" />
+      <stop offset="76%" stop-color="#281D52" />
+      <stop offset="100%" stop-color="#3B215D" />
+    </linearGradient>
+
+    <!-- Horizon sunset glow -->
+    <radialGradient id="sunsetGlow" cx="72%" cy="82%" r="55%">
+      <stop offset="0%" stop-color="#F59E0B" stop-opacity="0.34" />
+      <stop offset="32%" stop-color="#A855F7" stop-opacity="0.24" />
+      <stop offset="68%" stop-color="#3B82F6" stop-opacity="0.12" />
+      <stop offset="100%" stop-color="#080D1B" stop-opacity="0" />
+    </radialGradient>
+
+    <!-- Secondary upper-left violet ambient glow -->
+    <radialGradient id="violetMist" cx="18%" cy="22%" r="48%">
+      <stop offset="0%" stop-color="#7C3AED" stop-opacity="0.22" />
+      <stop offset="60%" stop-color="#2563EB" stop-opacity="0.08" />
+      <stop offset="100%" stop-color="#080D1B" stop-opacity="0" />
+    </radialGradient>
+
+    <!-- Skyline building gradient -->
+    <linearGradient id="cityBack" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#192347" stop-opacity="0.88" />
+      <stop offset="100%" stop-color="#0B1124" stop-opacity="0.98" />
+    </linearGradient>
+
+    <linearGradient id="cityFront" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#101831" />
+      <stop offset="100%" stop-color="#070B17" />
+    </linearGradient>
+
+    <!-- Foreground hill gradient -->
+    <linearGradient id="hillGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0D1428" />
+      <stop offset="100%" stop-color="#050811" />
+    </linearGradient>
+
+    <!-- Career journey arc gradient -->
+    <linearGradient id="journeyArc" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#3B82F6" stop-opacity="0.1" />
+      <stop offset="45%" stop-color="#8B5CF6" stop-opacity="0.65" />
+      <stop offset="100%" stop-color="#FBBF24" stop-opacity="0.85" />
+    </linearGradient>
+
+    <filter id="softBlur" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="10" />
+    </filter>
+  </defs>
+
+  <!-- Base sky -->
+  <rect width="1440" height="420" fill="url(#skyGrad)" />
+  <rect width="1440" height="420" fill="url(#violetMist)" />
+  <rect width="1440" height="420" fill="url(#sunsetGlow)" />
+
+  <!-- Subtle twinkling stars -->
+  <g fill="#E2E8F0">
+    <circle cx="110" cy="54" r="1.1" opacity="0.55" />
+    <circle cx="195" cy="96" r="0.8" opacity="0.4" />
+    <circle cx="280" cy="42" r="1.3" opacity="0.6" />
+    <circle cx="370" cy="88" r="0.9" opacity="0.45" />
+    <circle cx="490" cy="52" r="1.1" opacity="0.5" />
+    <circle cx="615" cy="76" r="1.4" opacity="0.65" />
+    <circle cx="720" cy="38" r="0.9" opacity="0.4" />
+    <circle cx="845" cy="64" r="1.2" opacity="0.55" />
+    <circle cx="960" cy="46" r="1.0" opacity="0.5" />
+    <circle cx="1085" cy="82" r="1.5" opacity="0.6" />
+    <circle cx="1190" cy="52" r="0.9" opacity="0.45" />
+    <circle cx="1310" cy="70" r="1.2" opacity="0.55" />
+    <circle cx="1385" cy="115" r="0.8" opacity="0.35" />
+    <circle cx="545" cy="128" r="0.8" opacity="0.35" />
+    <circle cx="910" cy="118" r="0.9" opacity="0.4" />
+  </g>
+
+  <!-- Setting sun disc behind skyline -->
+  <circle cx="1040" cy="290" r="76" fill="#F59E0B" opacity="0.16" filter="url(#softBlur)" />
+  <circle cx="1040" cy="290" r="46" fill="#FBBF24" opacity="0.18" />
+
+  <!-- Abstract ascending career journey arcs & milestone nodes -->
+  <path
+    d="M 210 302 C 420 265, 680 185, 1085 112"
+    fill="none"
+    stroke="url(#journeyArc)"
+    stroke-width="1.75"
+    stroke-dasharray="5 6"
+  />
+  <path
+    d="M 245 318 C 480 295, 760 225, 1185 152"
+    fill="none"
+    stroke="#60A5FA"
+    stroke-opacity="0.22"
+    stroke-width="1.2"
+  />
+  <g>
+    <circle cx="485" cy="238" r="4" fill="#60A5FA" opacity="0.55" />
+    <circle cx="485" cy="238" r="9" fill="#60A5FA" opacity="0.14" />
+    <circle cx="765" cy="175" r="4.5" fill="#A78BFA" opacity="0.7" />
+    <circle cx="765" cy="175" r="11" fill="#A78BFA" opacity="0.18" />
+    <circle cx="1085" cy="112" r="5" fill="#FBBF24" opacity="0.82" />
+    <circle cx="1085" cy="112" r="13" fill="#FBBF24" opacity="0.2" />
+  </g>
+
+  <!-- Distant skyline silhouette layer -->
+  <path
+    d="M 390 360 L 390 250 L 428 250 L 428 225 L 468 225 L 468 265 L 495 265 L 495 198 L 542 198 L 542 248 L 574 248 L 574 176 L 622 176 L 622 238 L 656 238 L 656 205 L 705 205 L 705 154 L 748 154 L 748 196 L 780 196 L 780 132 L 826 132 L 826 210 L 860 210 L 860 168 L 912 168 L 912 222 L 948 222 L 948 142 L 998 142 L 998 202 L 1034 202 L 1034 158 L 1082 158 L 1082 216 L 1118 216 L 1118 124 L 1166 124 L 1166 184 L 1204 184 L 1204 148 L 1254 148 L 1254 208 L 1296 208 L 1296 176 L 1348 176 L 1348 232 L 1400 232 L 1400 194 L 1440 194 L 1440 360 Z"
+    fill="url(#cityBack)"
+  />
+
+  <!-- Foreground skyline layer -->
+  <path
+    d="M 460 375 L 460 282 L 502 282 L 502 242 L 552 242 L 552 272 L 590 272 L 590 214 L 642 214 L 642 264 L 682 264 L 682 186 L 710 186 L 710 168 L 718 168 L 718 186 L 736 186 L 736 250 L 775 250 L 775 198 L 832 198 L 832 245 L 874 245 L 874 176 L 922 176 L 922 232 L 964 232 L 964 158 L 988 158 L 988 136 L 994 136 L 994 158 L 1018 158 L 1018 228 L 1062 228 L 1062 190 L 1112 190 L 1112 242 L 1146 242 L 1146 164 L 1202 164 L 1202 218 L 1242 218 L 1242 182 L 1294 182 L 1294 236 L 1338 236 L 1338 205 L 1392 205 L 1392 252 L 1440 252 L 1440 375 Z"
+    fill="url(#cityFront)"
+  />
+
+  <!-- Subtle illuminated skyline windows -->
+  <g fill="#93C5FD" opacity="0.28">
+    <rect x="694" y="206" width="6" height="4" rx="1" />
+    <rect x="706" y="206" width="6" height="4" rx="1" />
+    <rect x="694" y="220" width="6" height="4" rx="1" />
+    <rect x="718" y="220" width="6" height="4" rx="1" />
+    <rect x="790" y="216" width="7" height="4" rx="1" />
+    <rect x="804" y="216" width="7" height="4" rx="1" />
+    <rect x="790" y="232" width="7" height="4" rx="1" />
+    <rect x="888" y="196" width="7" height="4" rx="1" />
+    <rect x="902" y="196" width="7" height="4" rx="1" />
+    <rect x="888" y="212" width="7" height="4" rx="1" />
+    <rect x="978" y="178" width="7" height="4" rx="1" />
+    <rect x="994" y="178" width="7" height="4" rx="1" />
+    <rect x="978" y="194" width="7" height="4" rx="1" />
+    <rect x="1160" y="184" width="7" height="4" rx="1" />
+    <rect x="1176" y="184" width="7" height="4" rx="1" />
+    <rect x="1160" y="200" width="7" height="4" rx="1" />
+    <rect x="1256" y="202" width="7" height="4" rx="1" />
+    <rect x="1272" y="202" width="7" height="4" rx="1" />
+  </g>
+  <g fill="#FCD34D" opacity="0.32">
+    <rect x="706" y="234" width="6" height="4" rx="1" />
+    <rect x="804" y="232" width="7" height="4" rx="1" />
+    <rect x="902" y="212" width="7" height="4" rx="1" />
+    <rect x="994" y="210" width="7" height="4" rx="1" />
+    <rect x="1076" y="212" width="6" height="4" rx="1" />
+    <rect x="1176" y="200" width="7" height="4" rx="1" />
+    <rect x="1352" y="224" width="7" height="4" rx="1" />
+  </g>
+
+  <!-- Bay / horizon water reflection band -->
+  <rect x="0" y="348" width="1440" height="72" fill="#070C1A" opacity="0.92" />
+  <line x1="560" y1="362" x2="1360" y2="362" stroke="#8B5CF6" stroke-opacity="0.22" stroke-width="1" />
+  <line x1="680" y1="374" x2="1280" y2="374" stroke="#F59E0B" stroke-opacity="0.16" stroke-width="1" />
+
+  <!-- Elevated foreground hill & overlook -->
+  <path
+    d="M 0 420 L 0 296 C 95 276, 175 282, 268 312 C 365 344, 485 378, 665 398 L 1440 404 L 1440 420 Z"
+    fill="url(#hillGrad)"
+  />
+  <path
+    d="M 0 296 C 95 276, 175 282, 268 312 C 365 344, 485 378, 665 398"
+    fill="none"
+    stroke="#6366F1"
+    stroke-opacity="0.24"
+    stroke-width="1.5"
+  />
+
+  <!-- Subtle silhouette of a person looking out toward the city skyline -->
+  <g transform="translate(182, 244)" fill="#060A15">
+    <!-- Subtle rim highlight behind person -->
+    <circle cx="14" cy="10" r="14" fill="#8B5CF6" opacity="0.14" filter="url(#softBlur)" />
+    <!-- Head -->
+    <circle cx="13" cy="10" r="5.5" />
+    <!-- Torso & coat silhouette -->
+    <path d="M 6 18 C 6 16, 20 16, 21 19 L 23 41 L 19 42 L 18 60 L 14 60 L 13 43 L 10 60 L 6 60 L 7 39 L 4 27 Z" />
+    <!-- Arm slightly forward holding briefcase/notebook edge -->
+    <path d="M 19 20 L 26 31 L 23 33 L 17 24 Z" />
+  </g>
+</svg>
