@@ -12,8 +12,15 @@ export const metadata: Metadata = {
 };
 
 async function DashboardContent() {
-  const { user, applications, recentActivity, error, activityError } =
-    await getDashboardData();
+  const {
+    user,
+    applications,
+    recentActivity,
+    upcomingReminders,
+    gmailReplyStats,
+    error,
+    activityError,
+  } = await getDashboardData();
 
   return (
     <AppShell userEmail={user.email} userName={user.fullName}>
@@ -22,6 +29,8 @@ async function DashboardContent() {
         userEmail={user.email}
         initialApplications={applications}
         initialRecentActivity={recentActivity}
+        initialUpcomingReminders={upcomingReminders}
+        initialGmailReplyStats={gmailReplyStats}
         initialError={error}
         initialActivityError={activityError}
       />

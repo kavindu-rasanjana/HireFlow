@@ -1,18 +1,61 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import Link from "next/link";
 import { Suspense } from "react";
 import { ArrowRight, KeyRound, ShieldCheck } from "lucide-react";
 import { AppShell } from "@/components/hireflow/app-shell";
+import { GmailSettingsSection } from "@/components/hireflow/gmail-settings-section";
 import { WorkspaceSkeleton } from "@/components/hireflow/workspace-skeleton";
 import { getWorkspaceApplications } from "@/lib/applications/queries";
+import { getGmailAccountsForUser } from "@/lib/gmail/accounts";
+import { getSentApplicationMessagesForUser } from "@/lib/gmail/sync";
 
 export const metadata: Metadata = {
   title: "Settings | HireFlow",
   description: "Manage your HireFlow security and account preferences.",
 };
 
-async function SettingsContent() {
-  const { user } = await getWorkspaceApplications();
+interface SettingsSearchParams {
+  gmail_connected?: string;
+  gmail_email?: string;
+  gmail_error?: string;
+}
+
+async function resolveOriginFromHeaders(): Promise<string | undefined> {
+  const headerStore = await headers();
+  const host = headerStore.get("x-forwarded-host") ?? headerStore.get("host");
+  if (!host) return undefined;
+  const proto = headerStore.get("x-forwarded-proto") ?? "http";
+  return `${proto}://${host}`;
+}
+
+async function SettingsContent({
+  searchParams,
+}: {
+  searchParams: Promise<SettingsSearchParams>;
+}) {
+  const [{ user }, resolvedParams, origin] = await Promise.all([
+    getWorkspaceApplications(),
+    searchParams,
+    resolveOriginFromHeaders(),
+  ]);
+
+  const [gmailData, sentData] = await Promise.all([
+    getGmailAccountsForUser(origin),
+    getSentApplicationMessagesForUser(),
+  ]);
+
+  const oauthFeedback = resolvedParams.gmail_error
+    ? {
+        type: "error" as const,
+        message: resolvedParams.gmail_error,
+      }
+    : resolvedParams.gmail_connected && resolvedParams.gmail_email
+      ? {
+          type: "success" as const,
+          message: `Connected ${resolvedParams.gmail_email} (${resolvedParams.gmail_connected === "primary" ? "Primary" : "Secondary"} slot) with read-only Gmail access.`,
+        }
+      : null;
 
   return (
     <AppShell userEmail={user.email} userName={user.fullName}>
@@ -82,15 +125,25 @@ async function SettingsContent() {
             </div>
           </div>
         </div>
+
+        <GmailSettingsSection
+          initialData={gmailData}
+          initialSentData={sentData}
+          oauthFeedback={oauthFeedback}
+        />
       </div>
     </AppShell>
   );
 }
 
-export default function SettingsPage() {
+export default function SettingsPage({
+  searchParams,
+}: {
+  searchParams: Promise<SettingsSearchParams>;
+}) {
   return (
     <Suspense fallback={<WorkspaceSkeleton />}>
-      <SettingsContent />
+      <SettingsContent searchParams={searchParams} />
     </Suspense>
   );
 }

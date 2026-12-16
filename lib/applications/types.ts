@@ -1,3 +1,9 @@
+import {
+  canonicalizeJobUrl,
+  normalizeCompanyName,
+  normalizeJobTitle,
+} from "./dedupe";
+
 export const APPLICATION_STATUSES = [
   "Applied",
   "Screening",
@@ -7,6 +13,24 @@ export const APPLICATION_STATUSES = [
 ] as const;
 
 export type ApplicationStatus = (typeof APPLICATION_STATUSES)[number];
+
+export const APPLICATION_METHODS = [
+  "website",
+  "email",
+  "referral",
+  "recruiter",
+  "other",
+] as const;
+
+export type ApplicationMethod = (typeof APPLICATION_METHODS)[number];
+
+export const APPLICATION_METHOD_LABELS: Record<ApplicationMethod, string> = {
+  website: "Website / Portal",
+  email: "Email Application",
+  referral: "Referral",
+  recruiter: "Recruiter Outreach",
+  other: "Other",
+};
 
 export interface Application {
   id: string;
@@ -21,6 +45,26 @@ export interface Application {
   notes: string | null;
   created_at: string;
   updated_at: string;
+  job_listing_id?: string | null;
+  source_name?: string | null;
+  canonical_job_url?: string | null;
+  normalized_company?: string | null;
+  normalized_title?: string | null;
+  application_method?: ApplicationMethod | null;
+  recipient_email?: string | null;
+  email_subject?: string | null;
+  cv_version?: string | null;
+  follow_up_date?: string | null;
+  gmail_account_id?: string | null;
+  gmail_account_email?: string | null;
+  gmail_message_id?: string | null;
+  gmail_thread_id?: string | null;
+  email_response_status?: string | null;
+  reply_category?: string | null;
+  last_reply_at?: string | null;
+  last_reply_sender?: string | null;
+  needs_review?: boolean;
+  status_confirmed_by_user?: boolean;
 }
 
 export interface ApplicationStatusHistoryItem {
@@ -68,6 +112,13 @@ export interface ApplicationFormValues {
   status: ApplicationStatus;
   applied_date: string;
   notes: string;
+  source_name: string;
+  job_listing_id: string;
+  application_method: ApplicationMethod;
+  recipient_email: string;
+  email_subject: string;
+  cv_version: string;
+  follow_up_date: string;
 }
 
 export type ApplicationFieldErrors = Partial<
@@ -83,6 +134,16 @@ export interface SanitizedApplicationPayload {
   status: ApplicationStatus;
   applied_date: string;
   notes: string | null;
+  job_listing_id: string | null;
+  source_name: string | null;
+  canonical_job_url: string | null;
+  normalized_company: string;
+  normalized_title: string;
+  application_method: ApplicationMethod;
+  recipient_email: string | null;
+  email_subject: string | null;
+  cv_version: string | null;
+  follow_up_date: string | null;
 }
 
 export function getTodayDateString(): string {
@@ -91,6 +152,10 @@ export function getTodayDateString(): string {
 
 export function isApplicationStatus(value: string): value is ApplicationStatus {
   return (APPLICATION_STATUSES as readonly string[]).includes(value);
+}
+
+export function isApplicationMethod(value: string): value is ApplicationMethod {
+  return (APPLICATION_METHODS as readonly string[]).includes(value);
 }
 
 export function computeApplicationStats(
@@ -181,6 +246,10 @@ export function computeMonthlyApplicationActivity(
     });
 }
 
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const UUID_REGEX =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 export function validateApplicationInput(input: ApplicationFormValues): {
   data?: SanitizedApplicationPayload;
   fieldErrors?: ApplicationFieldErrors;
@@ -194,6 +263,13 @@ export function validateApplicationInput(input: ApplicationFormValues): {
   const salary = input.salary.trim();
   const notes = input.notes.trim();
   const appliedDate = input.applied_date.trim() || getTodayDateString();
+  const sourceName = (input.source_name ?? "").trim();
+  const jobListingId = (input.job_listing_id ?? "").trim();
+  const method = input.application_method ?? "website";
+  const recipientEmail = (input.recipient_email ?? "").trim();
+  const emailSubject = (input.email_subject ?? "").trim();
+  const cvVersion = (input.cv_version ?? "").trim();
+  const followUpDate = (input.follow_up_date ?? "").trim();
 
   if (!companyName) {
     fieldErrors.company_name = "Company name is required.";
@@ -231,6 +307,10 @@ export function validateApplicationInput(input: ApplicationFormValues): {
     fieldErrors.status = "Please select a valid application status.";
   }
 
+  if (!isApplicationMethod(method)) {
+    fieldErrors.application_method = "Please select a valid application method.";
+  }
+
   if (!/^\d{4}-\d{2}-\d{2}$/.test(appliedDate)) {
     fieldErrors.applied_date = "Please choose a valid application date.";
   } else {
@@ -238,6 +318,25 @@ export function validateApplicationInput(input: ApplicationFormValues): {
     if (Number.isNaN(parsedDate.getTime())) {
       fieldErrors.applied_date = "Please choose a valid application date.";
     }
+  }
+
+  if (method === "email" && !recipientEmail) {
+    fieldErrors.recipient_email =
+      "Recipient email is required for email applications.";
+  } else if (recipientEmail && !EMAIL_REGEX.test(recipientEmail)) {
+    fieldErrors.recipient_email = "Please enter a valid recipient email.";
+  }
+
+  if (emailSubject.length > 200) {
+    fieldErrors.email_subject = "Email subject must be 200 characters or fewer.";
+  }
+
+  if (cvVersion.length > 100) {
+    fieldErrors.cv_version = "CV version must be 100 characters or fewer.";
+  }
+
+  if (followUpDate && !/^\d{4}-\d{2}-\d{2}$/.test(followUpDate)) {
+    fieldErrors.follow_up_date = "Please choose a valid follow-up date.";
   }
 
   if (notes.length > 2000) {
@@ -258,6 +357,16 @@ export function validateApplicationInput(input: ApplicationFormValues): {
       status: input.status,
       applied_date: appliedDate,
       notes: notes || null,
+      job_listing_id: UUID_REGEX.test(jobListingId) ? jobListingId : null,
+      source_name: sourceName || null,
+      canonical_job_url: canonicalizeJobUrl(jobUrl),
+      normalized_company: normalizeCompanyName(companyName),
+      normalized_title: normalizeJobTitle(jobTitle),
+      application_method: method,
+      recipient_email: recipientEmail || null,
+      email_subject: emailSubject || null,
+      cv_version: cvVersion || null,
+      follow_up_date: followUpDate || null,
     },
   };
 }

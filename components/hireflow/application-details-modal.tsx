@@ -10,17 +10,20 @@ import {
   DollarSign,
   ExternalLink,
   FileText,
+  Globe,
   History,
   Loader2,
+  Mail,
   MapPin,
   Pencil,
   RefreshCw,
   X,
 } from "lucide-react";
 import { getApplicationStatusHistoryAction } from "@/lib/applications/actions";
-import type {
-  Application,
-  ApplicationStatusHistoryItem,
+import {
+  APPLICATION_METHOD_LABELS,
+  type Application,
+  type ApplicationStatusHistoryItem,
 } from "@/lib/applications/types";
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "./status-badge";
@@ -197,6 +200,90 @@ export function ApplicationDetailsModal({
               </div>
             </dl>
           </section>
+
+          {/* Method & Email Tracking Details */}
+          {(application.application_method ||
+            application.source_name ||
+            application.recipient_email ||
+            application.email_subject ||
+            application.cv_version ||
+            application.follow_up_date) && (
+            <section
+              aria-label="Submission details"
+              className="rounded-xl border border-slate-200 bg-slate-50/60 p-4 dark:border-slate-800 dark:bg-slate-950/40"
+            >
+              <h3 className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                {application.application_method === "email" ? (
+                  <Mail className="h-3.5 w-3.5 text-violet-400" />
+                ) : (
+                  <Globe className="h-3.5 w-3.5 text-blue-400" />
+                )}
+                Submission &amp; Email Tracking
+              </h3>
+              <dl className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
+                {application.application_method && (
+                  <div>
+                    <dt className="text-xs text-slate-500 dark:text-slate-400">
+                      Method
+                    </dt>
+                    <dd className="font-medium text-slate-900 dark:text-slate-100">
+                      {APPLICATION_METHOD_LABELS[application.application_method]}
+                    </dd>
+                  </div>
+                )}
+                {application.source_name && (
+                  <div>
+                    <dt className="text-xs text-slate-500 dark:text-slate-400">
+                      Source
+                    </dt>
+                    <dd className="font-medium text-slate-900 dark:text-slate-100">
+                      {application.source_name}
+                    </dd>
+                  </div>
+                )}
+                {application.recipient_email && (
+                  <div>
+                    <dt className="text-xs text-slate-500 dark:text-slate-400">
+                      Recipient Email
+                    </dt>
+                    <dd className="font-medium text-slate-900 dark:text-slate-100">
+                      {application.recipient_email}
+                    </dd>
+                  </div>
+                )}
+                {application.cv_version && (
+                  <div>
+                    <dt className="text-xs text-slate-500 dark:text-slate-400">
+                      CV Version
+                    </dt>
+                    <dd className="font-medium text-slate-900 dark:text-slate-100">
+                      {application.cv_version}
+                    </dd>
+                  </div>
+                )}
+                {application.email_subject && (
+                  <div className="sm:col-span-2">
+                    <dt className="text-xs text-slate-500 dark:text-slate-400">
+                      Email Subject
+                    </dt>
+                    <dd className="font-medium text-slate-900 dark:text-slate-100">
+                      {application.email_subject}
+                    </dd>
+                  </div>
+                )}
+                {application.follow_up_date && (
+                  <div>
+                    <dt className="text-xs text-slate-500 dark:text-slate-400">
+                      Follow-up Date
+                    </dt>
+                    <dd className="font-medium text-slate-900 dark:text-slate-100">
+                      {formatAppliedDate(application.follow_up_date)}
+                    </dd>
+                  </div>
+                )}
+              </dl>
+            </section>
+          )}
 
           {/* Notes */}
           <section aria-label="Application notes" className="space-y-2">

@@ -12,6 +12,7 @@ import {
   ExternalLink,
   Eye,
   Loader2,
+  Mail,
   MapPin,
   Pencil,
   Plus,
@@ -20,8 +21,11 @@ import {
 } from "lucide-react";
 import { updateApplicationStatusAction } from "@/lib/applications/actions";
 import {
+  APPLICATION_METHODS,
+  APPLICATION_METHOD_LABELS,
   APPLICATION_STATUSES,
   type Application,
+  type ApplicationMethod,
   type ApplicationStatus,
 } from "@/lib/applications/types";
 import { Button } from "@/components/ui/button";
@@ -44,6 +48,7 @@ interface ApplicationsManagerProps {
 }
 
 type StatusFilter = "All" | ApplicationStatus;
+type MethodFilter = "All" | ApplicationMethod;
 type DateSortOrder = "desc" | "asc";
 
 function formatAppliedDate(dateStr: string): string {
@@ -65,6 +70,7 @@ export function ApplicationsManager({
     useState<Application[]>(initialApplications);
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("All");
+  const [methodFilter, setMethodFilter] = useState<MethodFilter>("All");
   const [sortOrder, setSortOrder] = useState<DateSortOrder>("desc");
 
   const [isFormOpen, setIsFormOpen] = useState(false);
@@ -86,6 +92,12 @@ export function ApplicationsManager({
         if (statusFilter !== "All" && app.status !== statusFilter) {
           return false;
         }
+        if (methodFilter !== "All") {
+          const method = app.application_method ?? "website";
+          if (method !== methodFilter) {
+            return false;
+          }
+        }
         if (query) {
           const companyMatch = app.company_name.toLowerCase().includes(query);
           const titleMatch = app.job_title.toLowerCase().includes(query);
@@ -101,7 +113,7 @@ export function ApplicationsManager({
         const createdCmp = a.created_at.localeCompare(b.created_at);
         return sortOrder === "desc" ? -createdCmp : createdCmp;
       });
-  }, [applications, searchQuery, statusFilter, sortOrder]);
+  }, [applications, searchQuery, statusFilter, methodFilter, sortOrder]);
 
   const handleOpenAdd = () => {
     setEditingApp(null);
@@ -168,7 +180,9 @@ export function ApplicationsManager({
   };
 
   const hasActiveFilters =
-    searchQuery.trim().length > 0 || statusFilter !== "All";
+    searchQuery.trim().length > 0 ||
+    statusFilter !== "All" ||
+    methodFilter !== "All";
 
   return (
     <div className="space-y-6">
@@ -257,12 +271,28 @@ export function ApplicationsManager({
                 onChange={(e) =>
                   setStatusFilter(e.target.value as StatusFilter)
                 }
-                className="h-9 rounded-md border border-input bg-transparent px-3 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring dark:bg-slate-900"
+                className="h-9 rounded-md border border-input bg-transparent px-3 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring dark:bg-[#080D1B]"
               >
                 <option value="All">All Statuses</option>
                 {APPLICATION_STATUSES.map((status) => (
                   <option key={status} value={status}>
                     {status}
+                  </option>
+                ))}
+              </select>
+
+              <select
+                aria-label="Filter by application method"
+                value={methodFilter}
+                onChange={(e) =>
+                  setMethodFilter(e.target.value as MethodFilter)
+                }
+                className="h-9 rounded-md border border-input bg-transparent px-3 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring dark:bg-[#080D1B]"
+              >
+                <option value="All">All Methods</option>
+                {APPLICATION_METHODS.map((method) => (
+                  <option key={method} value={method}>
+                    {APPLICATION_METHOD_LABELS[method]}
                   </option>
                 ))}
               </select>
@@ -328,6 +358,7 @@ export function ApplicationsManager({
                 onClick={() => {
                   setSearchQuery("");
                   setStatusFilter("All");
+                  setMethodFilter("All");
                 }}
                 className="mt-4"
               >
@@ -376,8 +407,14 @@ export function ApplicationsManager({
                       </td>
 
                       <td className="px-6 py-4">
-                        <div className="font-medium text-slate-800 dark:text-slate-200">
-                          {app.job_title}
+                        <div className="flex flex-wrap items-center gap-2 font-medium text-slate-800 dark:text-slate-200">
+                          <span>{app.job_title}</span>
+                          {app.application_method === "email" && (
+                            <span className="inline-flex items-center gap-1 rounded-full border border-violet-500/30 bg-violet-500/15 px-2 py-0.5 text-[10px] font-semibold text-violet-300">
+                              <Mail className="h-2.5 w-2.5" />
+                              Email
+                            </span>
+                          )}
                         </div>
                         {app.salary && (
                           <div className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
@@ -494,9 +531,17 @@ export function ApplicationsManager({
                           </a>
                         )}
                       </div>
-                      <p className="text-sm font-medium text-indigo-600 dark:text-indigo-400">
-                        {app.job_title}
-                      </p>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <p className="text-sm font-medium text-indigo-600 dark:text-indigo-400">
+                          {app.job_title}
+                        </p>
+                        {app.application_method === "email" && (
+                          <span className="inline-flex items-center gap-1 rounded-full border border-violet-500/30 bg-violet-500/15 px-2 py-0.5 text-[10px] font-semibold text-violet-300">
+                            <Mail className="h-2.5 w-2.5" />
+                            Email
+                          </span>
+                        )}
+                      </div>
                     </div>
 
                     <DropdownMenu>
@@ -588,6 +633,14 @@ export function ApplicationsManager({
         }}
         application={editingApp}
         onSuccess={handleFormSuccess}
+        onInspectExistingApplication={(existingId) => {
+          const match = applications.find((item) => item.id === existingId);
+          if (match) {
+            setIsFormOpen(false);
+            setEditingApp(null);
+            setViewingApp(match);
+          }
+        }}
       />
 
       <DeleteApplicationDialog

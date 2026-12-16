@@ -5,8 +5,11 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   BarChart3,
+  Bell,
+  Bookmark,
   Briefcase,
   Columns3,
+  Compass,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -34,6 +37,16 @@ const WORKSPACE_NAV = [
     icon: LayoutDashboard,
   },
   {
+    href: "/jobs",
+    label: "Job Discovery",
+    icon: Compass,
+  },
+  {
+    href: "/saved-jobs",
+    label: "Saved Jobs",
+    icon: Bookmark,
+  },
+  {
     href: "/applications",
     label: "Applications",
     icon: Briefcase,
@@ -42,6 +55,11 @@ const WORKSPACE_NAV = [
     href: "/kanban",
     label: "Kanban Board",
     icon: Columns3,
+  },
+  {
+    href: "/reminders",
+    label: "Reminders",
+    icon: Bell,
   },
   {
     href: "/analytics",

@@ -19,13 +19,16 @@ import {
   Eye,
   History,
   Layers,
+  Mail,
   MapPin,
   MessageSquare,
+  MessageSquareReply,
   Plus,
   Send,
   Sparkles,
   XCircle,
 } from "lucide-react";
+import type { DashboardReminderPreview } from "@/lib/applications/queries";
 import {
   computeApplicationStats,
   filterApplicationsByDateRange,
@@ -33,6 +36,7 @@ import {
   type DateRangeFilter,
   type RecentStatusActivity,
 } from "@/lib/applications/types";
+import type { GmailReplyDashboardStats } from "@/lib/gmail/types";
 import { Button } from "@/components/ui/button";
 import { ApplicationAnalytics } from "./application-analytics";
 import { ApplicationDetailsModal } from "./application-details-modal";
@@ -44,6 +48,8 @@ interface DashboardViewProps {
   userEmail: string;
   initialApplications: Application[];
   initialRecentActivity: RecentStatusActivity[];
+  initialUpcomingReminders: DashboardReminderPreview[];
+  initialGmailReplyStats: GmailReplyDashboardStats;
   initialError: string | null;
   initialActivityError: string | null;
 }
@@ -82,6 +88,8 @@ export function DashboardView({
   userEmail,
   initialApplications,
   initialRecentActivity,
+  initialUpcomingReminders,
+  initialGmailReplyStats,
   initialError,
   initialActivityError,
 }: DashboardViewProps) {
@@ -376,6 +384,79 @@ export function DashboardView({
         </div>
       </section>
 
+      {/* 3.5. Gmail Reply & Response Tracking Summary */}
+      <section aria-label="Gmail reply tracking summary">
+        <div className="rounded-2xl border border-white/[0.09] bg-[#0B1224]/65 p-5 shadow-[0_8px_32px_rgba(2,6,23,0.45)] backdrop-blur-xl">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-500/15 text-blue-300 ring-1 ring-blue-400/25">
+                <Mail className="h-5 w-5" />
+              </div>
+              <div>
+                <h2 className="text-base font-semibold text-white">
+                  Gmail Reply Tracking
+                </h2>
+                <p className="text-xs text-slate-400">
+                  {initialGmailReplyStats.trackedGmailApplications > 0
+                    ? `Tracking ${initialGmailReplyStats.trackedGmailApplications} sent Gmail application${initialGmailReplyStats.trackedGmailApplications === 1 ? "" : "s"}`
+                    : "Sync sent applications & replies from Gmail in Settings"}
+                </p>
+              </div>
+            </div>
+
+            <Link
+              href="/settings"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-slate-200 transition-colors hover:bg-white/[0.08] hover:text-white"
+            >
+              <span>Manage &amp; Sync Gmail</span>
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+
+          <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <div className="rounded-xl border border-white/[0.07] bg-white/[0.025] p-4">
+              <div className="flex items-center justify-between text-xs text-slate-400">
+                <span>Total Replies</span>
+                <MessageSquareReply className="h-4 w-4 text-emerald-300" />
+              </div>
+              <p className="mt-2 text-2xl font-bold text-white">
+                {initialGmailReplyStats.totalReplies}
+              </p>
+            </div>
+
+            <div className="rounded-xl border border-white/[0.07] bg-white/[0.025] p-4">
+              <div className="flex items-center justify-between text-xs text-slate-400">
+                <span>Awaiting Replies</span>
+                <Clock className="h-4 w-4 text-blue-300" />
+              </div>
+              <p className="mt-2 text-2xl font-bold text-white">
+                {initialGmailReplyStats.awaitingReplies}
+              </p>
+            </div>
+
+            <div className="rounded-xl border border-white/[0.07] bg-white/[0.025] p-4">
+              <div className="flex items-center justify-between text-xs text-slate-400">
+                <span>Interviews</span>
+                <MessageSquare className="h-4 w-4 text-purple-300" />
+              </div>
+              <p className="mt-2 text-2xl font-bold text-white">
+                {initialGmailReplyStats.interviews}
+              </p>
+            </div>
+
+            <div className="rounded-xl border border-white/[0.07] bg-white/[0.025] p-4">
+              <div className="flex items-center justify-between text-xs text-slate-400">
+                <span>Rejections</span>
+                <XCircle className="h-4 w-4 text-rose-300" />
+              </div>
+              <p className="mt-2 text-2xl font-bold text-white">
+                {initialGmailReplyStats.rejections}
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* 4. Application Analytics (Donut, Monthly Bar, Conversion Metrics) */}
       <ApplicationAnalytics applications={filteredApplications} />
 
@@ -556,45 +637,77 @@ export function DashboardView({
             </div>
           </section>
 
-          {/* Upcoming Interviews (honest empty state when no scheduling data exists) */}
+          {/* Upcoming Interviews & Reminders */}
           <section
-            aria-label="Upcoming interviews"
+            aria-label="Upcoming interviews and reminders"
             className="rounded-2xl border border-white/[0.09] bg-[#0B1224]/65 shadow-[0_8px_32px_rgba(2,6,23,0.45)] backdrop-blur-xl"
           >
             <div className="flex items-center justify-between border-b border-white/[0.07] px-5 py-4">
               <div className="flex items-center gap-2">
                 <CalendarClock className="h-4 w-4 text-blue-300" />
                 <h2 className="text-base font-semibold text-white">
-                  Upcoming Interviews
+                  Upcoming Interviews &amp; Deadlines
                 </h2>
               </div>
               <Link
-                href="/applications"
+                href="/reminders"
                 className="text-xs font-medium text-blue-300 hover:text-blue-200"
               >
-                Applications
+                Reminder Center
               </Link>
             </div>
 
             <div className="p-5">
-              <div className="rounded-xl border border-dashed border-white/[0.08] bg-[#080D1B]/40 px-4 py-6 text-center">
-                <CalendarClock className="mx-auto h-6 w-6 text-slate-500" />
-                <p className="mt-2.5 text-xs font-medium text-slate-200">
-                  No scheduled interview dates stored
-                </p>
-                <p className="mt-1 text-[11px] leading-relaxed text-slate-400">
-                  {stats.interview > 0
-                    ? `You currently have ${stats.interview} ${stats.interview === 1 ? "application" : "applications"} in the Interview stage. Add interview notes or review details in Applications.`
-                    : "When your applications move to the Interview stage, manage your preparation notes in Applications."}
-                </p>
-                <Link
-                  href="/applications"
-                  className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-violet-300 hover:text-violet-200"
-                >
-                  <span>Go to Applications</span>
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </Link>
-              </div>
+              {initialUpcomingReminders.length > 0 ? (
+                <ul className="space-y-3">
+                  {initialUpcomingReminders.slice(0, 4).map((rem) => (
+                    <li
+                      key={rem.id}
+                      className="rounded-xl border border-white/[0.06] bg-[#0B1122]/70 p-3"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="truncate text-xs font-semibold text-white">
+                          {rem.title}
+                        </p>
+                        <span className="shrink-0 rounded-full border border-blue-400/25 bg-blue-500/10 px-2 py-0.5 text-[10px] font-medium capitalize text-blue-300">
+                          {rem.reminder_type.replace("_", " ")}
+                        </span>
+                      </div>
+                      <p className="mt-1 text-[11px] text-slate-400">
+                        {formatActivityTimestamp(rem.due_at)}
+                        {rem.company_name ? ` • ${rem.company_name}` : ""}
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <div className="rounded-xl border border-dashed border-white/[0.08] bg-[#080D1B]/40 px-4 py-6 text-center">
+                  <CalendarClock className="mx-auto h-6 w-6 text-slate-500" />
+                  <p className="mt-2.5 text-xs font-medium text-slate-200">
+                    No scheduled interviews or deadlines yet
+                  </p>
+                  <p className="mt-1 text-[11px] leading-relaxed text-slate-400">
+                    {stats.interview > 0
+                      ? `You currently have ${stats.interview} ${stats.interview === 1 ? "application" : "applications"} in the Interview stage. Schedule interview or follow-up reminders in the Reminder Center.`
+                      : "Schedule interview dates, assessment deadlines, and follow-ups in the Reminder Center."}
+                  </p>
+                  <div className="mt-3 flex items-center justify-center gap-3">
+                    <Link
+                      href="/reminders"
+                      className="inline-flex items-center gap-1 text-xs font-medium text-violet-300 hover:text-violet-200"
+                    >
+                      <span>Schedule Reminder</span>
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </Link>
+                    <Link
+                      href="/applications"
+                      className="text-xs font-medium text-slate-400 hover:text-slate-200"
+                    >
+                      Applications
+                    </Link>
+                  </div>
+                </div>
+              )}
             </div>
           </section>
         </div>
