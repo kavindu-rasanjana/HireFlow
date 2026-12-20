@@ -26,9 +26,18 @@ export interface CvMatchResult {
   tips: string[];
 }
 
+export interface ApplicationEmailDraft {
+  /** The posting's apply email, if one was found */
+  to: string | null;
+  subject: string;
+  body: string;
+}
+
 export interface AssistantJobResult {
   details: ParsedJobDetails;
   /** null when the user has not saved a CV yet */
   match: CvMatchResult | null;
   hasCv: boolean;
+  /** Ready-to-send application email (needs a saved CV) */
+  email?: ApplicationEmailDraft | null;
 }

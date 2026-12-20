@@ -18,6 +18,7 @@ import {
 } from "@/lib/ai/features";
 import type { AssistantJobResult } from "@/lib/ai/types";
 import { answerInsightQuestion } from "@/lib/assistant/insights";
+import { writeApplicationEmail } from "@/lib/assistant/email-writer";
 import { matchCvLocally, parseJobLocally } from "@/lib/assistant/jd-parser";
 import { extractSkills } from "@/lib/assistant/skills";
 
@@ -130,6 +131,13 @@ export async function POST(request: NextRequest) {
             ? await matchCvToJob(cv.cv_text, details, question)
             : matchCvLocally(cv.cv_text, details)
           : null;
+        const meta = (user.user_metadata ?? {}) as { full_name?: string; name?: string };
+        const email = cv
+          ? writeApplicationEmail(details, cv.cv_text, match, {
+              name: meta.full_name ?? meta.name ?? null,
+              email: user.email ?? null,
+            })
+          : null;
 
         const duplicates: AssistantMatchCard[] =
           details.company_name && details.job_title
@@ -165,13 +173,17 @@ export async function POST(request: NextRequest) {
         const reply =
           (duplicates.length > 0
             ? `⚠️ ${title || "Me job eka"}: oya meeta kalin apply karala / save karala thiyenawa.`
-            : `📄 Job details hoyagaththa: ${title || "role eka"}.`) + scoreLine;
+            : `📄 Job details hoyagaththa: ${title || "role eka"}.`) +
+          scoreLine +
+          (email
+            ? `\n✉️ Application email eka pahala hadala thiyenawa${details.apply_email ? ` (${details.apply_email} ta)` : ""}. Check karala "Open in Gmail" click karanna.`
+            : "");
 
         const response: AssistantResponse = {
           reply,
           matches: duplicates,
           handled: true,
-          job: { details, match, hasCv: Boolean(cv) },
+          job: { details, match, hasCv: Boolean(cv), email },
           aiUsed: aiReady,
         };
         return NextResponse.json(response);
