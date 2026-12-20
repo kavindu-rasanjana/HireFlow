@@ -356,6 +356,35 @@ function extractCompanyAndTitleFromSubject(subject: string | null): {
   return { company: null, title: null, hasExplicitPair: false };
 }
 
+function compactName(text: string): string {
+  return text.toLowerCase().replace(/[^a-z]/g, "");
+}
+
+/**
+ * Students often sign subjects with their own name
+ * ("Application for Intern – Kavindu Rasanjana"). Such a "company" is really
+ * the sender, so it must not be stored as the company name.
+ */
+export function isSenderOwnName(
+  candidate: string,
+  senderDisplayName: string | null,
+  ownAddresses: Iterable<string>,
+): boolean {
+  const compactCandidate = compactName(candidate);
+  if (compactCandidate.length < 4) return false;
+
+  if (senderDisplayName && compactName(senderDisplayName) === compactCandidate) {
+    return true;
+  }
+
+  for (const address of ownAddresses) {
+    const localPart = compactName(address.split("@")[0] ?? "");
+    if (localPart && localPart === compactCandidate) return true;
+  }
+
+  return false;
+}
+
 function extractFirstUrlFromText(text: string | null): string | null {
   if (!text) return null;
   const match = text.match(/https?:\/\/[^\s<>"')\]]+/i);
@@ -428,6 +457,19 @@ export function parseSentEmailForApplication(
   );
 
   const subjectExtraction = extractCompanyAndTitleFromSubject(subject);
+  const { displayName: senderDisplayName } = parseRecipientHeader(
+    getHeader(headers, "From"),
+  );
+  if (
+    subjectExtraction.company &&
+    isSenderOwnName(
+      subjectExtraction.company,
+      senderDisplayName,
+      ownConnectedAddresses,
+    )
+  ) {
+    subjectExtraction.company = null;
+  }
   const inferredCompany =
     subjectExtraction.company ??
     inferCompanyFromRecipient(recipientEmail, recipientDisplayName);

@@ -23,6 +23,7 @@ export interface AssistantApplicationRow {
   job_url: string | null;
   last_reply_at?: string | null;
   reply_category?: string | null;
+  recipient_email?: string | null;
 }
 
 export interface AssistantSavedJobRow {
@@ -220,12 +221,47 @@ function toSavedCard(job: AssistantSavedJobRow): AssistantMatchCard {
   };
 }
 
-function rankMatches<T extends { company_name: string }>(
+const FREE_EMAIL_DOMAINS = new Set([
+  "gmail", "googlemail", "yahoo", "hotmail", "outlook", "live", "icloud",
+  "proton", "protonmail", "aol", "msn", "ymail", "zoho",
+]);
+const GENERIC_DOMAIN_LABELS = new Set([
+  "mail", "email", "careers", "career", "jobs", "hr", "recruit",
+  "recruitment", "talent", "apply", "www", "co", "com", "org", "net", "lk",
+]);
+
+/**
+ * The company part of a recipient address: careers@elzian.com -> "elzian".
+ * Gmail-imported applications are sometimes saved with a wrong company name,
+ * but the address they were sent to still names the company.
+ */
+export function companyFromEmail(email: string | null | undefined): string | null {
+  const domain = email?.split("@")[1]?.toLowerCase();
+  if (!domain) return null;
+  const labels = domain.split(".").filter(Boolean);
+  const label = labels.find((part) => !GENERIC_DOMAIN_LABELS.has(part));
+  if (!label || label.length < 3 || FREE_EMAIL_DOMAINS.has(label)) return null;
+  return label.replace(/[-_]+/g, " ");
+}
+
+function rowScore(
+  questionTokens: string[],
+  row: { company_name: string; recipient_email?: string | null },
+): number {
+  const byName = scoreCompanyMention(questionTokens, row.company_name);
+  const emailCompany = companyFromEmail(row.recipient_email);
+  const byEmail = emailCompany
+    ? scoreCompanyMention(questionTokens, emailCompany) * 0.95
+    : 0;
+  return Math.max(byName, byEmail);
+}
+
+function rankMatches<T extends { company_name: string; recipient_email?: string | null }>(
   questionTokens: string[],
   rows: T[],
 ): T[] {
   const scored = rows
-    .map((row) => ({ row, score: scoreCompanyMention(questionTokens, row.company_name) }))
+    .map((row) => ({ row, score: rowScore(questionTokens, row) }))
     .filter((entry) => entry.score > 0);
   if (scored.length === 0) return [];
   const best = Math.max(...scored.map((entry) => entry.score));
@@ -259,12 +295,17 @@ export function answerQuestion(
   const savedMatches = rankMatches(questionTokens, savedJobs);
 
   if (appMatches.length > 0) {
-    const company = appMatches[0].company_name;
+    const first = appMatches[0];
+    const nameMatched = scoreCompanyMention(questionTokens, first.company_name) > 0;
+    const company = nameMatched
+      ? first.company_name
+      : `${extractCompanyGuess(trimmed) || first.company_name} (${first.recipient_email})`;
     const lines = appMatches.map((app) => {
       const reply = app.last_reply_at
         ? ` Last reply: ${formatDate(app.last_reply_at)}.`
         : "";
-      return `• ${app.job_title} — ${formatDate(app.applied_date)} apply kala. Status: ${app.status}.${reply}`;
+      const sentTo = app.recipient_email ? ` (${app.recipient_email} ekata)` : "";
+      return `• ${app.job_title} — ${formatDate(app.applied_date)} apply kala${sentTo}. Status: ${app.status}.${reply}`;
     });
     const intro =
       appMatches.length === 1
