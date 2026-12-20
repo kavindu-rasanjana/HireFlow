@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { Calendar, Mail, ShieldCheck, User } from "lucide-react";
 import { AppShell } from "@/components/hireflow/app-shell";
+import { CvSection } from "@/components/hireflow/cv-section";
 import { WorkspaceSkeleton } from "@/components/hireflow/workspace-skeleton";
 import { getWorkspaceApplications } from "@/lib/applications/queries";
 
@@ -122,6 +123,8 @@ async function ProfileContent() {
             </Link>
           </div>
         </div>
+
+        <CvSection />
       </div>
     </AppShell>
   );

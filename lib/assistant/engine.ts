@@ -51,6 +51,11 @@ export interface AssistantMatchCard {
 export interface AssistantAnswer {
   reply: string;
   matches: AssistantMatchCard[];
+  /**
+   * false when the question was not a company / status / count / recent
+   * lookup, so a smarter (AI) answer should be tried instead.
+   */
+  handled: boolean;
 }
 
 // Words that carry no company information, in English and Singlish.
@@ -87,6 +92,10 @@ const ASK_STATUS_RE =
 const HELP_RE = /^\s*(help|\?|udaw|udaw karanna|what can you do)\s*\??\s*$/i;
 const GREETING_RE = /^\s*(hi|hello|hey|ayubowan|kohomada)\b[\s!.?]*$/i;
 const RECENT_RE = /\b(recent|latest|last|aluth|aluthma|anthima)\b/i;
+// Words that mark an open question (analysis, advice) rather than a lookup.
+const OPEN_QUESTION_RE =
+  /\b(what|which|why|how|who|best|most|least|compare|suggest|advice|advise|should|improve|tips?|pattern|trend|mona|monada|mokadda|mokakda|aei|kohomada|komada|wadiyenma|wadima|godak|adu|hoda|hodama|kawda|kauda|wenas)\b/i;
+
 const COUNT_RE = /\b(how many|count|kiyak|keeyak|kiyada|total)\b/i;
 
 function tokenize(text: string): string[] {
@@ -287,10 +296,10 @@ export function answerQuestion(
 ): AssistantAnswer {
   const trimmed = question.trim();
   if (!trimmed || HELP_RE.test(trimmed)) {
-    return { reply: HELP_TEXT, matches: [] };
+    return { reply: HELP_TEXT, matches: [], handled: true };
   }
   if (GREETING_RE.test(trimmed)) {
-    return { reply: `Ayubowan! 👋 ${HELP_TEXT}`, matches: [] };
+    return { reply: `Ayubowan! 👋 ${HELP_TEXT}`, matches: [], handled: true };
   }
 
   const questionTokens = tokenize(trimmed);
@@ -322,6 +331,7 @@ export function answerQuestion(
         ...appMatches.map(toApplicationCard),
         ...savedMatches.map(toSavedCard),
       ],
+      handled: true,
     };
   }
 
@@ -332,6 +342,7 @@ export function answerQuestion(
         `❌ Na, oya thama ${company} ekata apply karala na.\n` +
         `🔖 Eth ${company} job ${savedMatches.length}k oyage Saved Jobs eke thiyenawa.`,
       matches: savedMatches.map(toSavedCard),
+      handled: true,
     };
   }
 
@@ -342,11 +353,12 @@ export function answerQuestion(
     const status = (word[0].toUpperCase() + word.slice(1)) as ApplicationStatus;
     const rows = applications.filter((app) => app.status === status);
     if (rows.length === 0) {
-      return { reply: `${status} status eke applications na.`, matches: [] };
+      return { reply: `${status} status eke applications na.`, matches: [], handled: true };
     }
     return {
       reply: `${status} status eke applications ${rows.length}k thiyenawa:`,
       matches: rows.slice(0, 10).map(toApplicationCard),
+      handled: true,
     };
   }
 
@@ -359,25 +371,32 @@ export function answerQuestion(
     return {
       reply: `Oya total applications ${applications.length}k dala thiyenawa.\n${byStatus}`,
       matches: [],
+      handled: true,
     };
   }
 
   if (RECENT_RE.test(trimmed)) {
     if (applications.length === 0) {
-      return { reply: "Thama applications kisiwak na.", matches: [] };
+      return { reply: "Thama applications kisiwak na.", matches: [], handled: true };
     }
     return {
       reply: "Oyage aluthma applications:",
       matches: applications.slice(0, 5).map(toApplicationCard),
+      handled: true,
     };
   }
 
   // 4. Nothing found: tell the user plainly.
   const guess = extractCompanyGuess(trimmed);
   if (!guess) {
-    return { reply: HELP_TEXT, matches: [] };
+    return { reply: HELP_TEXT, matches: [], handled: false };
   }
+  // A short leftover is probably a company name; a longer one is a real
+  // question the lookup cannot answer.
+  const looksLikeCompanyName =
+    guess.split(" ").length <= 3 && !OPEN_QUESTION_RE.test(trimmed);
   return {
+    handled: looksLikeCompanyName,
     reply:
       `❌ Na, "${guess}" kiyala company ekakata oya apply karala na ` +
       `(Saved Jobs eketh na).\nSpelling eka check karala aye try karanna.`,

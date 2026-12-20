@@ -12,9 +12,11 @@ import {
   Send,
   X,
 } from "lucide-react";
+import { AssistantJobCard } from "@/components/hireflow/assistant-job-card";
 import { StatusBadge } from "@/components/hireflow/status-badge";
 import { isApplicationStatus } from "@/lib/applications/types";
 import type { AssistantAnswer, AssistantMatchCard } from "@/lib/assistant/engine";
+import type { AssistantJobResult } from "@/lib/ai/types";
 import { cn } from "@/lib/utils";
 
 interface ChatMessage {
@@ -22,20 +24,21 @@ interface ChatMessage {
   role: "user" | "assistant";
   text: string;
   matches?: AssistantMatchCard[];
+  job?: AssistantJobResult;
   isError?: boolean;
 }
 
 const SUGGESTIONS = [
   "WSO2 ekata apply karalada?",
+  "Mama wadiyenma apply karala thiyenne mona wage roles walatada?",
   "Interview stage eke thiyena ewa",
-  "Recent applications",
 ];
 
 const WELCOME: ChatMessage = {
   id: 0,
   role: "assistant",
   text:
-    "Ayubowan! 👋 Mama Ask HireFlow. Company name ekak type karanna, oya eketa kalin apply karalada kiyala mama balala kiyannam.",
+    "Ayubowan! 👋 Mama Ask HireFlow.\n• Company name ekak type karanna: kalin apply karalada kiyala kiyannam.\n• Job description ekak paste karanna: details hoyala, oyage CV ekata kochchara match da kiyannam.\n• Oyage job search eka gana ona prashnayak ahanna.",
 };
 
 function formatCardDate(value: string): string {
@@ -110,7 +113,7 @@ export function AssistantChat() {
   const [isSending, setIsSending] = useState(false);
   const nextId = useRef(1);
   const scrollRef = useRef<HTMLDivElement>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight });
@@ -139,6 +142,7 @@ export function AssistantChat() {
       });
       const data = (await response.json()) as Partial<AssistantAnswer> & {
         error?: string;
+        job?: AssistantJobResult;
       };
 
       setMessages((prev) => [
@@ -149,6 +153,7 @@ export function AssistantChat() {
               role: "assistant",
               text: data.reply ?? "",
               matches: data.matches ?? [],
+              job: data.job,
             }
           : {
               id: nextId.current++,
@@ -194,7 +199,7 @@ export function AssistantChat() {
         <div
           role="dialog"
           aria-label="Ask HireFlow assistant"
-          className="fixed inset-x-3 bottom-3 z-50 flex h-[min(560px,calc(100vh-1.5rem))] flex-col overflow-hidden rounded-2xl border border-white/[0.1] bg-[#070B19]/95 text-slate-100 shadow-2xl shadow-black/60 backdrop-blur-xl sm:inset-x-auto sm:right-5 sm:bottom-5 sm:w-[380px]"
+          className="fixed inset-x-3 bottom-3 z-50 flex h-[min(640px,calc(100vh-1.5rem))] flex-col overflow-hidden rounded-2xl border border-white/[0.1] bg-[#070B19]/95 text-slate-100 shadow-2xl shadow-black/60 backdrop-blur-xl sm:inset-x-auto sm:right-5 sm:bottom-5 sm:w-[420px]"
         >
           <div className="flex items-center justify-between border-b border-white/[0.07] px-4 py-3">
             <div className="flex items-center gap-2.5">
@@ -243,6 +248,11 @@ export function AssistantChat() {
                 >
                   {message.text}
                 </div>
+                {message.job && (
+                  <div className="w-full max-w-[92%]">
+                    <AssistantJobCard job={message.job} />
+                  </div>
+                )}
                 {message.matches && message.matches.length > 0 && (
                   <div className="w-full max-w-[88%] space-y-2">
                     {message.matches.map((match) => (
@@ -256,7 +266,7 @@ export function AssistantChat() {
             {isSending && (
               <div className="flex items-center gap-2 text-xs text-slate-400">
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                Searching…
+                Balanawa… (job description ekak nam thappara 10-30k yai)
               </div>
             )}
 
@@ -278,16 +288,23 @@ export function AssistantChat() {
 
           <form
             onSubmit={handleSubmit}
-            className="flex items-center gap-2 border-t border-white/[0.07] p-3"
+            className="flex items-end gap-2 border-t border-white/[0.07] p-3"
           >
-            <input
+            <textarea
               ref={inputRef}
               value={input}
               onChange={(event) => setInput(event.target.value)}
-              maxLength={300}
-              placeholder="Company name ekak type karanna…"
+              onKeyDown={(event) => {
+                if (event.key === "Enter" && !event.shiftKey) {
+                  event.preventDefault();
+                  void send(input);
+                }
+              }}
+              rows={input.length > 80 || input.includes("\n") ? 4 : 1}
+              maxLength={15000}
+              placeholder="Company name ekak, prashnayak, nathnam job description ekak…"
               aria-label="Ask about a company"
-              className="h-10 flex-1 rounded-xl border border-white/[0.08] bg-[#0B1226] px-3 text-sm text-white placeholder:text-slate-500 focus:border-violet-500/50 focus:outline-none"
+              className="max-h-40 min-h-10 flex-1 resize-none rounded-xl border border-white/[0.08] bg-[#0B1226] px-3 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-violet-500/50 focus:outline-none"
             />
             <button
               type="submit"
