@@ -265,7 +265,12 @@ function rankMatches<T extends { company_name: string; recipient_email?: string 
     .filter((entry) => entry.score > 0);
   if (scored.length === 0) return [];
   const best = Math.max(...scored.map((entry) => entry.score));
-  return scored.filter((entry) => entry.score === best).map((entry) => entry.row);
+  // Keep every row about the same company: a match by name (1) and a match by
+  // the recipient address only (0.95) are the same company, so list both.
+  return scored
+    .filter((entry) => entry.score >= best - 0.1)
+    .sort((a, b) => b.score - a.score)
+    .map((entry) => entry.row);
 }
 
 const HELP_TEXT =
