@@ -7,6 +7,7 @@ import {
   Bot,
   Briefcase,
   ExternalLink,
+  FileSearch,
   Loader2,
   MessageCircle,
   Send,
@@ -110,6 +111,7 @@ export function AssistantChat() {
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([WELCOME]);
   const [input, setInput] = useState("");
+  const [jobMode, setJobMode] = useState(false);
   const [isSending, setIsSending] = useState(false);
   const nextId = useRef(1);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -138,7 +140,7 @@ export function AssistantChat() {
       const response = await fetch("/api/assistant", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: question }),
+        body: JSON.stringify({ message: question, mode: jobMode ? "job" : undefined }),
       });
       const data = (await response.json()) as Partial<AssistantAnswer> & {
         error?: string;
@@ -174,6 +176,7 @@ export function AssistantChat() {
       ]);
     } finally {
       setIsSending(false);
+      setJobMode(false);
     }
   };
 
@@ -286,9 +289,31 @@ export function AssistantChat() {
             )}
           </div>
 
+          <div className="flex items-center gap-2 border-t border-white/[0.07] px-3 pt-2.5">
+            <button
+              type="button"
+              onClick={() => {
+                setJobMode((value) => !value);
+                inputRef.current?.focus();
+              }}
+              aria-pressed={jobMode}
+              className={cn(
+                "flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors",
+                jobMode
+                  ? "border-violet-400 bg-violet-500/25 text-white"
+                  : "border-white/[0.12] text-slate-300 hover:bg-white/[0.06]",
+              )}
+            >
+              <FileSearch className="h-3.5 w-3.5" />
+              Job match / ATS score
+            </button>
+            {jobMode && (
+              <span className="text-[11px] text-violet-200">Job description eka paste karala Enter karanna</span>
+            )}
+          </div>
           <form
             onSubmit={handleSubmit}
-            className="flex items-end gap-2 border-t border-white/[0.07] p-3"
+            className="flex items-end gap-2 p-3 pt-2"
           >
             <textarea
               ref={inputRef}
@@ -302,7 +327,11 @@ export function AssistantChat() {
               }}
               rows={input.length > 80 || input.includes("\n") ? 4 : 1}
               maxLength={15000}
-              placeholder="Company name ekak, prashnayak, nathnam job description ekak…"
+              placeholder={
+                jobMode
+                  ? "Job description eka methana paste karanna…"
+                  : "Company name ekak, prashnayak, nathnam job description ekak…"
+              }
               aria-label="Ask about a company"
               className="max-h-40 min-h-10 flex-1 resize-none rounded-xl border border-white/[0.08] bg-[#0B1226] px-3 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-violet-500/50 focus:outline-none"
             />

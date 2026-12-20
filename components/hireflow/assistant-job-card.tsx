@@ -154,6 +154,17 @@ export function AssistantJobCard({ job }: { job: AssistantJobResult }) {
 
       {match && (
         <div className="space-y-2 rounded-lg bg-white/[0.04] p-2.5">
+          {match.ats_score !== undefined && (
+            <div className="flex items-center justify-between border-b border-white/[0.06] pb-2">
+              <p className="font-semibold text-white">
+                ATS score{" "}
+                <span className="font-normal text-slate-500">(JD keywords in your CV)</span>
+              </p>
+              <p className={cn("text-base font-bold", scoreTone(match.ats_score).text)}>
+                {match.ats_score}%
+              </p>
+            </div>
+          )}
           <div className="flex items-center justify-between">
             <p className="font-semibold text-white">CV match</p>
             <p className={cn("text-base font-bold", scoreTone(match.score).text)}>

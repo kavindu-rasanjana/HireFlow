@@ -103,7 +103,9 @@ export function parseDateSnippet(snippet: string, today = new Date()): string | 
 }
 
 function titleFromLine(line: string): string | null {
-  const withoutCompany = line.split(/\s+(?:at|@|\||–|-)\s+/)[0];
+  const withoutCompany = line
+    .split(/\s+(?:at|@|\||–|-)\s+/)[0]
+    .replace(/^(?:we(?:'re| are)?\s+)?(?:hiring|looking\s+for|seeking)\s+(?:an?\s+)?/i, "");
   return clean(withoutCompany, 90);
 }
 
@@ -120,6 +122,15 @@ function findTitle(lines: string[], text: string): string | null {
   for (const line of lines.slice(0, 8)) {
     if (line.length <= 90 && ROLE_WORD_RE.test(line) && !/[.!?]$/.test(line) && line.split(" ").length <= 10) {
       return titleFromLine(line);
+    }
+  }
+  // One-line postings: "Junior Software Engineer - Colombo. Skills: ..."
+  for (const line of lines.slice(0, 4)) {
+    for (const segment of line.split(/[.|•:]\s|\s[-–]\s/)) {
+      const words = segment.trim().split(/\s+/);
+      if (ROLE_WORD_RE.test(segment) && words.length <= 8 && !LABEL_RE.title.test(segment)) {
+        return clean(segment.replace(/^(?:we(?:'re| are)?\s+)?(?:hiring|looking\s+for|seeking)\s+(?:an?\s+)?/i, ""), 90);
+      }
     }
   }
   return null;
@@ -143,6 +154,7 @@ function findCompany(lines: string[], text: string, email: string | null): strin
     /\b([A-Z][\w&.'-]*(?:\s+[A-Z][\w&.'-]*){0,4})\s+(?:is|are)\s+(?:currently\s+)?(?:hiring|looking|seeking|recruiting)\b/,
     /\bJoin\s+(?:the\s+)?([A-Z][\w&.'-]*(?:\s+[A-Z][\w&.'-]*){0,4}?)(?:\s+team)?\b(?=[\s!.,])/,
     /\bat\s+([A-Z][\w&.'-]*(?:\s+[A-Z][\w&.'-]*){0,3}),?\s+(?:we|our)\b/,
+    /\b(?:at|@)\s+([A-Z][\w&'-]*(?:\s+[A-Z][\w&'-]*){0,3})(?=[.,!\n]|\s+(?:is|are|in|as)\b|$)/,
   ];
   for (const pattern of patterns) {
     const match = text.match(pattern);
@@ -202,7 +214,10 @@ function findSummary(lines: string[]): string {
 }
 
 /** Rule-based job details, or null if the text does not look like a job posting. */
-export function parseJobLocally(text: string): ParsedJobDetails | null {
+export function parseJobLocally(
+  text: string,
+  options: { force?: boolean } = {},
+): ParsedJobDetails | null {
   const lines = text
     .split(/\r?\n/)
     .map((line) => line.replace(/\s+/g, " ").trim())
@@ -218,7 +233,7 @@ export function parseJobLocally(text: string): ParsedJobDetails | null {
   const niceToHave = extractSkills(nicePart).filter((skill) => !required.includes(skill));
 
   const title = findTitle(lines, text);
-  if (!title && required.length < 3) return null;
+  if (!title && required.length < (options.force ? 1 : 3)) return null;
 
   return {
     company_name: findCompany(lines, text, email),
@@ -286,8 +301,18 @@ export function matchCvLocally(cvText: string, job: ParsedJobDetails): CvMatchRe
     tips.push(`CV eke uda summary eka "${job.job_title}" role ekata galapena widiyata wenas karanna.`);
   }
 
+  // ATS-style keyword coverage: every skill keyword in the posting, soft
+  // skills included, checked against the CV text.
+  const allKeywords = [...new Set([...job.required_skills, ...job.nice_to_have_skills])];
+  const cvAll = new Set([...cvSkills, ...extractSkills(cvText)]);
+  const atsScore =
+    allKeywords.length > 0
+      ? Math.round((allKeywords.filter((skill) => cvAll.has(skill)).length / allKeywords.length) * 100)
+      : 0;
+
   return {
     score,
+    ats_score: atsScore,
     verdict,
     matched_skills: [...matchedRequired, ...matchedNice],
     missing_skills: missing,

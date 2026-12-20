@@ -19,6 +19,7 @@ import {
 import type { AssistantJobResult } from "@/lib/ai/types";
 import { answerInsightQuestion } from "@/lib/assistant/insights";
 import { matchCvLocally, parseJobLocally } from "@/lib/assistant/jd-parser";
+import { extractSkills } from "@/lib/assistant/skills";
 
 // AI answers (job parsing + CV match) can take a while.
 export const maxDuration = 60;
@@ -39,8 +40,9 @@ interface AssistantResponse extends AssistantAnswer {
 type ApplicationRow = AssistantApplicationRow & { application_method?: string | null };
 
 function looksLikeJobPosting(text: string): boolean {
-  if (text.length >= 600) return true;
-  return text.length >= 200 && JOB_POSTING_HINT_RE.test(text);
+  if (text.length >= 400) return true;
+  if (text.length < 120) return false;
+  return JOB_POSTING_HINT_RE.test(text) || extractSkills(text).length >= 3;
 }
 
 function line(...parts: (string | null | undefined)[]): string {
@@ -59,9 +61,12 @@ export async function POST(request: NextRequest) {
   }
 
   let question = "";
+  let forceJob = false;
   try {
-    const body = (await request.json()) as { message?: unknown };
+    const body = (await request.json()) as { message?: unknown; mode?: unknown };
     question = typeof body.message === "string" ? body.message.trim() : "";
+    // "Job match" mode in the chat: treat the message as a job description.
+    forceJob = body.mode === "job";
   } catch {
     return NextResponse.json({ error: "Invalid request body." }, { status: 400 });
   }
@@ -113,11 +118,11 @@ export async function POST(request: NextRequest) {
 
   // 1. A pasted job description: extract details, check duplicates, match CV.
   //    Uses Claude when an API key is set, otherwise the free rule-based parser.
-  if (looksLikeJobPosting(question)) {
+  if (forceJob || looksLikeJobPosting(question)) {
     try {
       const details = aiReady
         ? await parseJobDescription(question)
-        : parseJobLocally(question);
+        : parseJobLocally(question, { force: forceJob });
       if (details) {
         const cv = await getStoredCv(supabase, user.id);
         const match = cv
@@ -154,11 +159,13 @@ export async function POST(request: NextRequest) {
             : [];
 
         const title = [details.job_title, details.company_name].filter(Boolean).join(" @ ");
+        const scoreLine = match
+          ? `\n🎯 ${match.ats_score !== undefined ? `ATS score: ${match.ats_score}% · ` : ""}CV match: ${match.score}%. ${match.verdict}`
+          : "\nATS / CV match score ekak ganna Profile eke oyage CV eka save karanna.";
         const reply =
-          duplicates.length > 0
+          (duplicates.length > 0
             ? `⚠️ ${title || "Me job eka"}: oya meeta kalin apply karala / save karala thiyenawa.`
-            : `📄 Job details hoyagaththa: ${title || "role eka"}.` +
-              (cv ? "" : "\nCV match score ekak ganna Profile eke oyage CV eka save karanna.");
+            : `📄 Job details hoyagaththa: ${title || "role eka"}.`) + scoreLine;
 
         const response: AssistantResponse = {
           reply,
@@ -168,6 +175,14 @@ export async function POST(request: NextRequest) {
           aiUsed: aiReady,
         };
         return NextResponse.json(response);
+      }
+      if (forceJob) {
+        return NextResponse.json({
+          reply:
+            "Me text eken job eka hoyaganna bari una. Sampurna job description eka (role eka, requirements / skills ekka) paste karanna.",
+          matches: [],
+          handled: true,
+        } satisfies AssistantResponse);
       }
       // Not a job posting: answer it as a normal question below.
     } catch (error) {

@@ -18,6 +18,8 @@ export interface ParsedJobDetails {
 export interface CvMatchResult {
   /** 0-100 */
   score: number;
+  /** 0-100: share of the posting's keywords found in the CV (free mode) */
+  ats_score?: number;
   verdict: string;
   matched_skills: string[];
   missing_skills: string[];
