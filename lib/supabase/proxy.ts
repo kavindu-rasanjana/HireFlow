@@ -46,17 +46,39 @@ export async function updateSession(request: NextRequest) {
   // with the Supabase client, your users may be randomly logged out.
   const { data } = await supabase.auth.getClaims();
   const user = data?.claims;
+  const pathname = request.nextUrl.pathname;
+
+  const redirectWithCookies = (targetPathname: string) => {
+    const url = request.nextUrl.clone();
+    url.pathname = targetPathname;
+    url.search = "";
+    const redirectResponse = NextResponse.redirect(url);
+    supabaseResponse.cookies.getAll().forEach((cookie) => {
+      redirectResponse.cookies.set(cookie);
+    });
+    return redirectResponse;
+  };
+
+  if (pathname === "/") {
+    return redirectWithCookies(user ? "/dashboard" : "/auth/login");
+  }
 
   if (
-    request.nextUrl.pathname !== "/" &&
-    !user &&
-    !request.nextUrl.pathname.startsWith("/login") &&
-    !request.nextUrl.pathname.startsWith("/auth")
+    user &&
+    (pathname === "/auth/login" ||
+      pathname === "/login" ||
+      pathname === "/auth/sign-up")
   ) {
-    // no user, potentially respond by redirecting the user to the login page
-    const url = request.nextUrl.clone();
-    url.pathname = "/auth/login";
-    return NextResponse.redirect(url);
+    return redirectWithCookies("/dashboard");
+  }
+
+  if (
+    !user &&
+    !pathname.startsWith("/login") &&
+    !pathname.startsWith("/auth")
+  ) {
+    // no user, respond by redirecting the user to the login page
+    return redirectWithCookies("/auth/login");
   }
 
   // IMPORTANT: You *must* return the supabaseResponse object as it is.

@@ -1,11 +1,15 @@
+import type { Metadata } from "next";
 import { ForgotPasswordForm } from "@/components/forgot-password-form";
 
-export default function Page() {
+export const metadata: Metadata = {
+  title: "Reset Password | HireFlow",
+  description: "Request a password reset email for your HireFlow account.",
+};
+
+export default function ForgotPasswordPage() {
   return (
-    <div className="flex min-h-svh w-full items-center justify-center p-6 md:p-10">
-      <div className="w-full max-w-sm">
-        <ForgotPasswordForm />
-      </div>
+    <div className="mx-auto w-full max-w-md">
+      <ForgotPasswordForm />
     </div>
   );
 }
