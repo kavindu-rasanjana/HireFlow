@@ -20,6 +20,7 @@ import {
   User,
   X,
 } from "lucide-react";
+import { AssistantChat } from "@/components/hireflow/assistant-chat";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -350,6 +351,9 @@ export function AppShell({ userEmail, userName, children }: AppShellProps) {
           {children}
         </main>
       </div>
+
+      {/* "Ask HireFlow" assistant, available on every workspace page */}
+      <AssistantChat />
     </div>
   );
 }
