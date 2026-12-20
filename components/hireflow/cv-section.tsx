@@ -84,17 +84,10 @@ export function CvSection() {
           <h2 className="text-lg font-semibold text-white">CV for AI job match</h2>
           <p className="mt-0.5 text-sm text-slate-400">
             Oyage CV eka save kalama, Ask HireFlow eke job description ekak paste karaddi
-            match % ekak, missing skills saha CV tips denawa. CV eka penne oyata witharai.
+            match % ekak, missing skills saha CV tips denawa. Nomile. CV eka penne oyata witharai.
           </p>
         </div>
       </div>
-
-      {status && !status.aiConfigured && (
-        <p className="mt-4 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-sm text-amber-200">
-          AI features thama on karala na: server eke <code>ANTHROPIC_API_KEY</code> eka
-          danna ona. CV text eka danata save karanna puluwan.
-        </p>
-      )}
 
       {status?.cv ? (
         <div className="mt-4 flex items-start justify-between gap-3 rounded-xl border border-white/[0.08] bg-white/[0.03] p-3">
@@ -136,7 +129,7 @@ export function CvSection() {
         <button
           type="button"
           onClick={() => fileRef.current?.click()}
-          disabled={busy !== null || (status !== null && !status.aiConfigured)}
+          disabled={busy !== null}
           className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-blue-600 px-4 py-2.5 text-sm font-medium text-white disabled:opacity-40"
         >
           {busy === "upload" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}

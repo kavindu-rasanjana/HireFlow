@@ -17,6 +17,8 @@ import {
   parseJobDescription,
 } from "@/lib/ai/features";
 import type { AssistantJobResult } from "@/lib/ai/types";
+import { answerInsightQuestion } from "@/lib/assistant/insights";
+import { matchCvLocally, parseJobLocally } from "@/lib/assistant/jd-parser";
 
 // AI answers (job parsing + CV match) can take a while.
 export const maxDuration = 60;
@@ -110,12 +112,19 @@ export async function POST(request: NextRequest) {
   const aiReady = isAiConfigured();
 
   // 1. A pasted job description: extract details, check duplicates, match CV.
-  if (aiReady && looksLikeJobPosting(question)) {
+  //    Uses Claude when an API key is set, otherwise the free rule-based parser.
+  if (looksLikeJobPosting(question)) {
     try {
-      const details = await parseJobDescription(question);
+      const details = aiReady
+        ? await parseJobDescription(question)
+        : parseJobLocally(question);
       if (details) {
         const cv = await getStoredCv(supabase, user.id);
-        const match = cv ? await matchCvToJob(cv.cv_text, details, question) : null;
+        const match = cv
+          ? aiReady
+            ? await matchCvToJob(cv.cv_text, details, question)
+            : matchCvLocally(cv.cv_text, details)
+          : null;
 
         const duplicates: AssistantMatchCard[] =
           details.company_name && details.job_title
@@ -156,7 +165,7 @@ export async function POST(request: NextRequest) {
           matches: duplicates,
           handled: true,
           job: { details, match, hasCv: Boolean(cv) },
-          aiUsed: true,
+          aiUsed: aiReady,
         };
         return NextResponse.json(response);
       }
@@ -168,11 +177,17 @@ export async function POST(request: NextRequest) {
 
   // 2. Fast lookups (company / status / counts / recent): no AI needed.
   const answer = answerQuestion(question, applications, savedJobs);
-  if (answer.handled || !aiReady) {
+  if (answer.handled) {
     return NextResponse.json(answer satisfies AssistantResponse);
   }
 
-  // 3. Anything else: answer from the user's own data with AI.
+  // 3. Anything else: free statistics from the user's own data, or Claude
+  //    when an API key is set.
+  if (!aiReady) {
+    return NextResponse.json(
+      answerInsightQuestion(question, applications, savedJobs) satisfies AssistantResponse,
+    );
+  }
   try {
     const cv = await getStoredCv(supabase, user.id);
     const reply = await answerFreeFormQuestion(question, {

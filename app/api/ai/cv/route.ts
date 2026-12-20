@@ -1,8 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { describeAiError, isAiConfigured } from "@/lib/ai/client";
+import { extractText, getDocumentProxy } from "unpdf";
+import { isAiConfigured } from "@/lib/ai/client";
 import { deleteCv, getStoredCv, saveCv } from "@/lib/ai/cv-store";
-import { extractCvTextFromPdf, MAX_CV_TEXT_CHARS } from "@/lib/ai/features";
+import { MAX_CV_TEXT_CHARS } from "@/lib/ai/features";
 
 const MAX_PDF_BYTES = 5 * 1024 * 1024;
 
@@ -57,25 +58,30 @@ export async function POST(request: NextRequest) {
     if (file.size > MAX_PDF_BYTES) {
       return NextResponse.json({ error: "PDF eka 5 MB walata wada adu wenna ona." }, { status: 400 });
     }
-    if (!isAiConfigured()) {
+    // Read the PDF on the server: free, no AI needed.
+    try {
+      const pdf = await getDocumentProxy(new Uint8Array(await file.arrayBuffer()));
+      const { text } = await extractText(pdf, { mergePages: true });
+      cvText = text
+        .replace(/[ \t]+/g, " ")
+        .replace(/\n{3,}/g, "\n\n")
+        .trim()
+        .slice(0, MAX_CV_TEXT_CHARS);
+      fileName = file.name.slice(0, 200);
+    } catch {
       return NextResponse.json(
-        { error: "PDF read karanna AI ona. Danata CV text eka paste karanna." },
-        { status: 503 },
+        { error: "Me PDF eka kiyawanna bari una. CV text eka paste karanna." },
+        { status: 422 },
       );
     }
-    try {
-      const base64 = Buffer.from(await file.arrayBuffer()).toString("base64");
-      const extracted = await extractCvTextFromPdf(base64);
-      if (!extracted) {
-        return NextResponse.json(
-          { error: "Me PDF eka CV ekak widiyata hoyaganna bari una." },
-          { status: 422 },
-        );
-      }
-      cvText = extracted;
-      fileName = file.name.slice(0, 200);
-    } catch (error) {
-      return NextResponse.json({ error: describeAiError(error) }, { status: 502 });
+    if (cvText.length < 100) {
+      return NextResponse.json(
+        {
+          error:
+            "Me PDF eken text hoyaganna bari una (scan karapu PDF ekak wenna puluwan). CV text eka paste karanna.",
+        },
+        { status: 422 },
+      );
     }
   } else if (typeof pastedText === "string") {
     cvText = pastedText.trim();
