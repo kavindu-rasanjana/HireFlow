@@ -1,436 +1,289 @@
-# HireFlow — Job Application Tracking SaaS
+# HireFlow – Smart Job Application Management Platform
 
-A full-stack **Job Application Management & Career Pipeline SaaS** built with **Next.js App Router**, **TypeScript**, **Tailwind CSS**, **Supabase Authentication**, **Supabase PostgreSQL (with Row Level Security & SQL Triggers)**, **Recharts**, and **dnd-kit**.
+**A centralized career management platform designed to simplify job discovery, application tracking, and follow-up management.**
 
-> Built as a production-style SaaS portfolio project featuring cookie-based SSR authentication, real-time analytics, drag-and-drop Kanban stage management, and an immutable database-triggered audit timeline for every status transition.
+HireFlow is a full-stack web application that helps job seekers organize their job search process in one place. It provides tools to discover job opportunities, manage applications, track application progress, organize saved jobs, and stay on top of important follow-ups.
 
-**Repository:** [https://github.com/sampleritgithubl/HireFlow](https://github.com/sampleritgithubl/HireFlow)
+The platform combines job management, analytics, reminders, and Gmail integration to create a more structured and efficient job-search experience.
 
----
-
-## Table of Contents
-
-1. [Project Overview](#project-overview)
-2. [Key Features](#key-features)
-3. [Screenshots](#screenshots)
-4. [Technology Stack](#technology-stack)
-5. [Project Architecture & Folder Structure](#project-architecture--folder-structure)
-6. [Installation and Local Setup](#installation-and-local-setup)
-7. [Environment Variables](#environment-variables)
-8. [Supabase Database Setup](#supabase-database-setup)
-9. [Running the Development Server](#running-the-development-server)
-10. [Production Build](#production-build)
-11. [Deployment Guide (Vercel)](#deployment-guide-vercel)
-12. [Security Features](#security-features)
-13. [Future Improvements](#future-improvements)
-14. [Author & Links](#author--links)
+**Live Demo:** https://hire-flow-gamma-swart.vercel.app  
+**Source Code:** https://github.com/sampleritgithubl/HireFlow
 
 ---
 
-## Project Overview
+## Overview
 
-Job seekers often lose track of roles across spreadsheets, bookmarks, and email threads. **HireFlow** centralizes the entire job search workflow into a dark-mode SaaS workspace where authenticated users can:
+Managing multiple job applications across different platforms can become difficult. Applicants often lose track of application statuses, forget follow-ups, and struggle to maintain an organized record of their job search.
 
-- Track applications across five structured stages (`Applied`, `Screening`, `Interview`, `Offer`, `Rejected`)
-- Monitor pipeline statistics, conversion rates, and monthly activity on an interactive dashboard
-- Manage applications via a searchable/filterable table or a drag-and-drop Kanban board
-- Inspect an immutable, chronological status history timeline recorded automatically at the PostgreSQL layer
-
-All application data and status history records are isolated per authenticated user via Supabase Auth and PostgreSQL Row Level Security (RLS).
-
----
+HireFlow addresses these challenges through a centralized dashboard where users can manage their job-search activities efficiently.
 
 ## Key Features
 
-### Authentication
-- Email and password **Sign Up**, **Login**, **Logout**, **Forgot Password**, **Update Password**, and **OTP Email Confirmation** routes powered by `@supabase/ssr`.
-- Cookie-based server session handling across Server Components, Server Actions, Route Handlers, and Next.js `proxy.ts`.
-- Automatic redirection of unauthenticated requests on protected routes to `/auth/login`.
+### 1. Dashboard
+- Centralized overview of job-search activities.
+- Application statistics and progress summaries.
+- Quick access to important sections.
+- Visual insights into application activity.
 
-### Job Application Management (CRUD)
-- Full **Create**, **Read**, **Update**, and **Delete** workflows on `/applications` backed by validated Next.js Server Actions (`lib/applications/actions.ts`).
-- Supports `company_name`, `job_title`, `location`, `job_url`, `salary`, `status`, `applied_date`, and `notes`.
-- Client- and server-side validation, loading states, inline error feedback, and a confirmation dialog before deletion.
-- Real-time search by company name or job title, filtering by status, and sorting by application date (`Newest` / `Oldest`).
+### 2. Job Discovery
+- Browse available job opportunities from integrated job sources.
+- Explore job listings in one centralized interface.
+- Review job details and access original job application links.
+- Save interesting opportunities for later.
 
-### Application Status Tracking
-- Standardized five-stage pipeline: `Applied`, `Screening`, `Interview`, `Offer`, and `Rejected`.
-- Quick inline status dropdown on `/applications`, full edit modal support, and drag-and-drop transitions on `/kanban`.
+### 3. Application Management
+- Create and manage job application records.
+- Store company names, job titles, locations, salary details, and job URLs.
+- Track application dates and current statuses.
+- Add notes and maintain application-related information.
+- Prevent duplicate application records.
 
-### Status History Timeline
-- Clicking **View Details** on any application opens a details modal (`ApplicationDetailsModal`) displaying all role details alongside a vertical chronological **Status History** timeline (`changed_at` ascending).
-- Every real transition (`old_status → new_status`) is automatically captured in `public.application_status_history` by the PostgreSQL trigger `trg_applications_status_history`.
-- Editing non-status fields (such as `notes` or `salary`) or re-saving the same status does not create duplicate history entries (`WHEN (OLD.status IS DISTINCT FROM NEW.status)`).
-- Displays a clean empty state when no status changes have occurred yet.
+### 4. Kanban Application Tracking
+- Manage applications through a visual Kanban board.
+- Organize applications by their current status.
+- Move applications between workflow stages.
+- Maintain a clear overview of application progress.
 
-### Drag-and-Drop Kanban Board
-- Dedicated `/kanban` workspace built with `@dnd-kit/core` and `@dnd-kit/sortable`.
-- Displays all five pipeline columns with live card counts and empty-column drop states.
-- Reuses `updateApplicationStatusAction` on cross-column drops so status changes persist to Supabase and trigger Status History automatically.
-- Includes in-flight saving locks to prevent duplicate writes and automatic rollback to the card's original column if a server update fails.
+### 5. Saved Jobs
+- Save interesting job opportunities.
+- Access saved listings from a dedicated section.
+- Manage job opportunities before applying.
 
-### Advanced Dashboard
-- Dedicated `/dashboard` overview featuring a collapsible dark SaaS sidebar, local SVG atmospheric background (`public/images/hireflow-background.svg`), and career-journey hero illustration (`public/images/dashboard-hero.svg`).
-- Functional date range selector (`All Time`, `Last 30 Days`, `Last 90 Days`, `This Year`) filtering KPI cards, analytics charts, and recent applications.
-- Six live KPI cards (`Total Applications`, `Applied`, `Screening`, `Interview`, `Offers`, `Rejected`), Quick Actions, **Recent Applications** (latest 5), **Upcoming Interviews** empty state, and supporting `/analytics`, `/profile`, and `/settings` workspace routes.
+### 6. Reminders and Follow-ups
+- Create reminders for important job-search activities.
+- Organize upcoming follow-ups.
+- Track application-related deadlines and tasks.
 
-### Analytics and Charts
-- Built with **Recharts** on `/dashboard` and `/analytics`:
-  - **Status Distribution** donut chart with live counts per stage
-  - **Monthly Application Activity** bar chart grouped by `applied_date`
-  - **Pipeline Progression**, **Interview Conversion**, and **Offer Rate** metrics calculated strictly from actual user records, with graceful empty states when no data exists.
+### 7. Analytics
+- Visualize job application statistics.
+- Monitor application progress.
+- Understand job-search activity through charts and summaries.
 
-### Recent Activity
-- Displays recent status transitions (`company_name`, `old_status → new_status`, and timestamp) queried directly from `public.application_status_history` in parallel with `public.applications` (zero N+1 queries).
+### 8. Gmail Integration
+- Connect a Gmail account using Google OAuth.
+- Synchronize relevant sent-email information.
+- Associate email activity with job applications.
+- Support email reply tracking.
 
-### Responsive UI
-- Fully responsive layouts across desktop, tablet, and mobile: collapsible desktop sidebar, slide-out mobile navigation drawer, desktop data table paired with mobile cards on `/applications`, responsive Kanban grid, and adaptive modals.
-
----
-
-## Screenshots
-
-> Add screenshots of your local or deployed application inside a `docs/screenshots/` folder and update the paths below.
-
-| View | Preview |
-|---|---|
-| **Dashboard** | `![HireFlow Dashboard](docs/screenshots/dashboard.png)` *(Placeholder)* |
-| **Applications** | `![HireFlow Applications](docs/screenshots/applications.png)` *(Placeholder)* |
-| **Kanban Board** | `![HireFlow Kanban Board](docs/screenshots/kanban.png)` *(Placeholder)* |
-| **Analytics** | `![HireFlow Analytics](docs/screenshots/analytics.png)` *(Placeholder)* |
+### 9. Authentication and Account Management
+- Secure user authentication using Supabase Auth.
+- Protected application routes.
+- User profile and account settings.
+- Password recovery and update functionality.
 
 ---
 
 ## Technology Stack
 
-| Category | Technology |
+| Category | Technologies |
 |---|---|
-| **Framework** | Next.js `16.5.1` (App Router, Turbopack, Cache Components, `proxy.ts`) |
-| **Language** | TypeScript (`^5`, `strict: true`) |
-| **UI Library** | React (`^19.0.0`) |
-| **Styling** | Tailwind CSS (`^3.4.1`), `tailwindcss-animate`, `clsx`, `tailwind-merge`, `class-variance-authority` |
-| **UI Primitives & Icons** | shadcn/ui (`new-york` style), Radix UI (`checkbox`, `dropdown-menu`, `label`, `slot`), Lucide React (`^0.511.0`), `next-themes` |
-| **Charts & Data Viz** | Recharts (`^3.11.3`) |
-| **Drag and Drop** | `@dnd-kit/core` (`^6.3.1`), `@dnd-kit/sortable` (`^10.0.0`), `@dnd-kit/utilities` (`^3.2.2`) |
-| **Backend & Auth** | Supabase Authentication & PostgreSQL (`@supabase/ssr`, `@supabase/supabase-js`) |
-| **Linting** | ESLint (`^9`) with `eslint-config-next` |
+| Frontend | Next.js, React, TypeScript |
+| Styling | Tailwind CSS, shadcn/ui |
+| Backend | Next.js API Routes |
+| Database | Supabase PostgreSQL |
+| Authentication | Supabase Auth |
+| Email Integration | Gmail API, Google OAuth 2.0 |
+| Data Visualization | Recharts |
+| Version Control | Git, GitHub |
+| Deployment | Vercel |
 
 ---
 
-## Project Architecture & Folder Structure
+## Application Architecture
+
+HireFlow uses a modern full-stack architecture.
 
 ```text
-hireflow/
-├── app/
-│   ├── analytics/page.tsx           # Dedicated pipeline analytics & transition log page
-│   ├── applications/page.tsx        # Applications CRUD, search, filter & sort page
-│   ├── auth/
-│   │   ├── confirm/route.ts         # Email OTP verification handler
-│   │   ├── error/page.tsx           # Auth error page
-│   │   ├── forgot-password/page.tsx # Password reset request page
-│   │   ├── login/page.tsx           # Sign-in page
-│   │   ├── sign-up/page.tsx         # Registration page
-│   │   ├── sign-up-success/page.tsx # Post-signup confirmation notice
-│   │   └── update-password/page.tsx # Password update page
-│   ├── dashboard/page.tsx           # Main HireFlow dashboard route
-│   ├── kanban/page.tsx              # Drag-and-drop Kanban board route
-│   ├── profile/page.tsx             # Authenticated user profile & summary page
-│   ├── protected/                   # Starter protected route example
-│   ├── settings/page.tsx            # Account security & password settings route
-│   ├── globals.css                  # Tailwind directives & theme CSS variables
-│   ├── layout.tsx                   # Root layout with Geist font & ThemeProvider
-│   └── page.tsx                     # Public landing page
-├── components/
-│   ├── hireflow/
-│   │   ├── app-shell.tsx            # Collapsible sidebar, mobile drawer & full-page background
-│   │   ├── application-analytics.tsx# Recharts donut/bar charts & conversion metrics
-│   │   ├── application-details-modal.tsx # Application details & Status History timeline
-│   │   ├── application-form-modal.tsx    # Add/Edit application modal with validation
-│   │   ├── applications-manager.tsx # Searchable, filterable applications table & cards
-│   │   ├── dashboard-view.tsx       # Hero, quick actions, KPIs, recent apps & activity
-│   │   ├── delete-application-dialog.tsx # Delete confirmation modal
-│   │   ├── kanban-board.tsx         # dnd-kit 5-column Kanban board with rollback
-│   │   ├── status-badge.tsx         # Color-coded pipeline status badges
-│   │   └── workspace-skeleton.tsx   # Suspense loading skeleton
-│   ├── ui/                          # shadcn/ui primitives (badge, button, card, etc.)
-│   ├── auth-button.tsx              # Server navbar auth state button
-│   ├── login-form.tsx               # Client login form
-│   ├── sign-up-form.tsx             # Client sign-up form
-│   ├── forgot-password-form.tsx     # Client forgot-password form
-│   ├── update-password-form.tsx     # Client update-password form
-│   └── logout-button.tsx            # Client sign-out button
-├── lib/
-│   ├── applications/
-│   │   ├── actions.ts               # Server Actions (CRUD, status update, history query)
-│   │   ├── queries.ts               # Server-side Supabase data fetching
-│   │   └── types.ts                 # Shared TypeScript interfaces, validation & stats helpers
-│   ├── supabase/
-│   │   ├── client.ts                # Browser Supabase client
-│   │   ├── proxy.ts                 # Session refresh & unauthenticated route redirect
-│   │   └── server.ts                # Server Component / Server Action Supabase client
-│   └── utils.ts                     # cn() utility & env variable check
-├── public/
-│   └── images/
-│       ├── dashboard-hero.svg       # Local SVG skyline illustration for dashboard hero
-│       └── hireflow-background.svg  # Local full-viewport AI-inspired background SVG
-├── proxy.ts                         # Next.js 16 request proxy entrypoint
-├── .env.example                     # Environment variable template (placeholders only)
-├── next.config.ts                   # Next.js configuration (cacheComponents enabled)
-├── tailwind.config.ts               # Tailwind CSS theme configuration
-└── package.json                     # Dependencies and npm scripts
+                    User
+                     |
+                     v
+              Next.js Application
+                     |
+          +----------+----------+
+          |                     |
+          v                     v
+    Authentication         Application UI
+          |                     |
+          v                     v
+      Supabase Auth       Next.js API Routes
+                                |
+                 +--------------+--------------+
+                 |              |              |
+                 v              v              v
+             Supabase       Gmail API      Job Sources
+             Database       Integration    Integration
+                 |
+                 v
+          Application Data
 ```
 
 ---
 
-## Installation and Local Setup
+## Main Application Modules
+
+```text
+HireFlow
+│
+├── Dashboard
+│
+├── Job Discovery
+│   ├── Browse Jobs
+│   └── Job Details
+│
+├── Saved Jobs
+│
+├── Applications
+│   ├── Application Records
+│   └── Status History
+│
+├── Kanban Board
+│
+├── Reminders
+│
+├── Analytics
+│
+├── Gmail Integration
+│
+└── Account
+    ├── Profile
+    └── Settings
+```
+
+---
+
+## Getting Started
+
+Follow these steps to run HireFlow locally.
 
 ### Prerequisites
-- **Node.js** 20+ and **npm**
-- A **Supabase** project ([supabase.com](https://supabase.com))
 
-### 1. Clone the repository
+- Node.js (LTS version recommended)
+- npm
+- Git
+- Supabase account
+- Google Cloud project (for Gmail integration)
+
+### 1. Clone the Repository
 
 ```bash
 git clone https://github.com/sampleritgithubl/HireFlow.git
+
 cd HireFlow
 ```
 
-### 2. Install dependencies
+### 2. Install Dependencies
 
 ```bash
 npm install
 ```
 
-### 3. Configure environment variables
+### 3. Configure Environment Variables
 
-Copy `.env.example` to `.env.local`:
-
-```bash
-cp .env.example .env.local
-```
-
-On Windows PowerShell:
-
-```powershell
-Copy-Item .env.example .env.local
-```
-
-Fill in your Supabase values inside `.env.local` (see [Environment Variables](#environment-variables)), then run the database SQL setup in [Supabase Database Setup](#supabase-database-setup).
-
----
-
-## Environment Variables
-
-HireFlow reads the following public environment variables (matching `.env.example`):
+Create a `.env.local` file in the project root.
 
 ```env
-NEXT_PUBLIC_SUPABASE_URL=your-project-url
-NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=your-publishable-or-anon-key
+NEXT_PUBLIC_SUPABASE_URL=your_supabase_project_url
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=your_supabase_publishable_key
+
+SUPABASE_SERVICE_ROLE_KEY=your_supabase_service_role_key
+
+GOOGLE_CLIENT_ID=your_google_client_id
+GOOGLE_CLIENT_SECRET=your_google_client_secret
+
+GMAIL_REDIRECT_URI=http://localhost:3000/api/gmail/callback
+GMAIL_TOKEN_ENCRYPTION_KEY=your_existing_encryption_key
 ```
 
-- Find both values in **Supabase Dashboard → Project Settings → API / API Keys**.
-- Never commit `.env.local` to version control (it is excluded by `.gitignore`).
-- Never use or expose a `service_role` or secret key in client or frontend code.
+**Important:**
+- Never commit `.env.local` to GitHub.
+- Keep service-role keys and Google OAuth secrets private.
+- Use the same Gmail token encryption key when accessing existing encrypted Gmail tokens.
+- Configure the appropriate redirect URI in Google Cloud Console.
 
----
+### 4. Configure Supabase
 
-## Supabase Database Setup
+1. Create a Supabase project.
+2. Configure the project URL and API keys.
+3. Apply the database migration files included in the repository.
+4. Configure Authentication URL settings and redirect URLs.
+5. Enable the required authentication providers.
 
-Run the following SQL in your **Supabase Dashboard → SQL Editor** to configure the `public.applications` table, `public.application_status_history` audit table, Row Level Security policies, and the automatic status history trigger.
+### 5. Configure Gmail Integration
 
-### 1. `public.applications` Table & RLS
+1. Create or select a Google Cloud project.
+2. Enable the Gmail API.
+3. Configure the Google OAuth consent screen.
+4. Create OAuth 2.0 credentials.
+5. Add the required callback URL to the authorized redirect URIs.
+6. Configure the Gmail environment variables.
 
-```sql
-CREATE TABLE IF NOT EXISTS public.applications (
-  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  user_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
-  company_name text NOT NULL,
-  job_title text NOT NULL,
-  location text,
-  job_url text,
-  salary text,
-  status text NOT NULL DEFAULT 'Applied'
-    CHECK (status IN ('Applied', 'Screening', 'Interview', 'Offer', 'Rejected')),
-  applied_date date NOT NULL DEFAULT CURRENT_DATE,
-  notes text,
-  created_at timestamptz NOT NULL DEFAULT now(),
-  updated_at timestamptz NOT NULL DEFAULT now()
-);
-
-CREATE INDEX IF NOT EXISTS idx_applications_user_applied_date
-  ON public.applications (user_id, applied_date DESC);
-
-ALTER TABLE public.applications ENABLE ROW LEVEL SECURITY;
-
-CREATE POLICY "Users can view their own applications"
-  ON public.applications FOR SELECT
-  TO authenticated
-  USING (auth.uid() = user_id);
-
-CREATE POLICY "Users can insert their own applications"
-  ON public.applications FOR INSERT
-  TO authenticated
-  WITH CHECK (auth.uid() = user_id);
-
-CREATE POLICY "Users can update their own applications"
-  ON public.applications FOR UPDATE
-  TO authenticated
-  USING (auth.uid() = user_id)
-  WITH CHECK (auth.uid() = user_id);
-
-CREATE POLICY "Users can delete their own applications"
-  ON public.applications FOR DELETE
-  TO authenticated
-  USING (auth.uid() = user_id);
-```
-
-### 2. `public.application_status_history` Table, RLS & Trigger
-
-```sql
-CREATE TABLE IF NOT EXISTS public.application_status_history (
-  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  application_id uuid NOT NULL REFERENCES public.applications(id) ON DELETE CASCADE,
-  user_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
-  old_status text NOT NULL,
-  new_status text NOT NULL,
-  changed_at timestamptz NOT NULL DEFAULT now()
-);
-
-CREATE INDEX IF NOT EXISTS idx_application_status_history_app_changed
-  ON public.application_status_history (application_id, changed_at ASC);
-
-CREATE INDEX IF NOT EXISTS idx_application_status_history_user_id
-  ON public.application_status_history (user_id);
-
-ALTER TABLE public.application_status_history ENABLE ROW LEVEL SECURITY;
-
-REVOKE ALL ON TABLE public.application_status_history FROM PUBLIC, anon, authenticated;
-GRANT SELECT ON TABLE public.application_status_history TO authenticated;
-
-CREATE POLICY "Users can view their own application status history"
-  ON public.application_status_history
-  FOR SELECT
-  TO authenticated
-  USING (auth.uid() = user_id);
-
-CREATE OR REPLACE FUNCTION public.log_application_status_change()
-RETURNS trigger
-LANGUAGE plpgsql
-SECURITY DEFINER
-SET search_path = pg_catalog, public
-AS $$
-BEGIN
-  IF OLD.status IS DISTINCT FROM NEW.status THEN
-    INSERT INTO public.application_status_history (
-      application_id,
-      user_id,
-      old_status,
-      new_status,
-      changed_at
-    )
-    VALUES (
-      NEW.id,
-      NEW.user_id,
-      OLD.status::text,
-      NEW.status::text,
-      pg_catalog.now()
-    );
-  END IF;
-
-  RETURN NEW;
-END;
-$$;
-
-REVOKE ALL ON FUNCTION public.log_application_status_change() FROM PUBLIC, anon, authenticated;
-
-DROP TRIGGER IF EXISTS trg_applications_status_history ON public.applications;
-
-CREATE TRIGGER trg_applications_status_history
-  AFTER UPDATE OF status ON public.applications
-  FOR EACH ROW
-  WHEN (OLD.status IS DISTINCT FROM NEW.status)
-  EXECUTE FUNCTION public.log_application_status_change();
-```
-
-### 3. Supabase Auth URL Configuration
-In **Supabase Dashboard → Authentication → URL Configuration**:
-- **Site URL:** `http://localhost:3000` (update to your production URL when deployed)
-- **Redirect URLs:** `http://localhost:3000/**` (plus your production domain wildcard)
-
----
-
-## Running the Development Server
-
-Start the local Next.js development server:
+### 6. Run the Development Server
 
 ```bash
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) in your browser. Press `Ctrl + C` in the terminal to stop the server.
+Open:
 
-Available workspace routes (when signed in):
-- `/dashboard` — Main SaaS overview, KPIs, analytics, recent applications & activity
-- `/applications` — Full CRUD table, search, filter, sort & status history modal
-- `/kanban` — Drag-and-drop pipeline board
-- `/analytics` — Dedicated charts, conversion metrics & pipeline transitions
-- `/profile` — Account summary and Supabase user metadata
-- `/settings` — Security and password update links
-
----
-
-## Production Build
-
-Run type checking, linting, and the production build before deploying:
-
-```bash
-npx tsc --noEmit
-npx eslint app components lib
-npm run build
-```
-
-To run the compiled production server locally:
-
-```bash
-npm run start
+```text
+http://localhost:3000
 ```
 
 ---
 
-## Deployment Guide (Vercel)
+## Production Deployment
 
-1. Push your repository to GitHub (excluding `.env.local`).
-2. Import **sampleritgithubl/HireFlow** in [Vercel](https://vercel.com/new).
-3. Add the required Environment Variables in Vercel project settings:
-   - `NEXT_PUBLIC_SUPABASE_URL`
-   - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
-4. Deploy the project.
-5. In **Supabase Dashboard → Authentication → URL Configuration**, update **Site URL** to your Vercel domain (e.g., `https://your-hireflow-app.vercel.app`) and add `https://your-hireflow-app.vercel.app/**` to **Redirect URLs**.
+HireFlow is deployed using Vercel.
+
+**Live Application:** https://hire-flow-gamma-swart.vercel.app
+
+For production deployment:
+1. Push the project to GitHub.
+2. Import the repository into Vercel.
+3. Configure the required environment variables.
+4. Configure production redirect URLs in Supabase and Google Cloud.
+5. Deploy the application.
 
 ---
 
-## Security Features
+## Security Considerations
 
-- **Row Level Security (RLS):** Enabled on both `public.applications` and `public.application_status_history`, restricting all reads and writes to `auth.uid() = user_id`.
-- **Immutable Audit History:** `authenticated` and `anon` roles have no `INSERT`, `UPDATE`, or `DELETE` grants or policies on `public.application_status_history`. Only the `SECURITY DEFINER` trigger `log_application_status_change()` (with `search_path = pg_catalog, public` and execution revoked from `PUBLIC`, `anon`, and `authenticated`) inserts history rows.
-- **Server-Side Identity Enforcement:** Server queries (`lib/applications/queries.ts`) and Server Actions (`lib/applications/actions.ts`) verify the session via `supabase.auth.getUser()`, ignore client-supplied `user_id` values, and scope queries/mutations with `.eq("user_id", user.id)`.
-- **Request Proxy Protection:** `proxy.ts` (`lib/supabase/proxy.ts`) refreshes Supabase auth cookies on requests and redirects unauthenticated traffic away from private routes to `/auth/login`.
-- **No Secret Leakage:** Only `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` are used; `service_role` keys are never exposed in the codebase.
+- Authentication is managed through Supabase Auth.
+- Protected routes require an authenticated session.
+- Database access is controlled through Supabase Row Level Security policies where configured.
+- Sensitive environment variables must remain server-side.
+- Gmail integration uses Google OAuth authorization.
+- Gmail token encryption keys must be kept confidential.
 
 ---
 
 ## Future Improvements
 
-- Interview date/time scheduling fields and calendar reminders (to power live scheduled events in **Upcoming Interviews**)
-- Resume / cover letter attachment storage via Supabase Storage
-- CSV export for job application records
-- Email or reminder notifications for follow-up dates
-- Automated end-to-end Playwright test suite covering authenticated CRUD, Kanban transitions, and cross-user RLS verification
+Potential areas for further development include:
+
+- Additional job-board integrations.
+- Advanced job search and filtering.
+- Enhanced application analytics.
+- Automated follow-up notifications.
+- Improved email matching and tracking.
+- More personalized job-search insights.
 
 ---
 
-## Author & Links
+## Author
 
-- **Author:** Kavindu Rasanjana
-- **GitHub Profile:** [@sampleritgithubl](https://github.com/sampleritgithubl)
-- **Project Repository:** [https://github.com/sampleritgithubl/HireFlow](https://github.com/sampleritgithubl/HireFlow)
+**Kavindu Rasanjana**
+
+BSc in Information Technology – Rajarata University of Sri Lanka
+
+- GitHub: https://github.com/sampleritgithubl
+- LinkedIn: https://www.linkedin.com/in/kavindu-rasanjana/
+- Portfolio: https://kavindu-rasanjana.me
+
+---
+
+## Project Status
+
+HireFlow is an actively developed full-stack project focused on improving the job application management experience.
+
+**Built with a focus on practical problem-solving, modern web development, and user-centered application design.**
